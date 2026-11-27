@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B6B3A">
+<meta name="robots" content="noindex">
+<title>لوحة الأدمن — أسواق رحمة</title>
+<link rel="icon" href="icons/favicon.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8zM7.5 8h.01"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6 6 0 0 1 3.5 5.5"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M16 8l4 4-4 4M20 12H9"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+</svg>
+
+<div id="noCfg" class="login-page" hidden><div class="login-form-side" style="grid-column:1/-1"><section class="login-card"><h2>لم يتم ربط Supabase بعد</h2><p>افتح <b>js/config.js</b> وضع <b>SUPABASE_URL</b> و<b>SUPABASE_ANON_KEY</b>.</p></section></div></div>
+
+<!-- الدخول -->
+<div class="login-page" id="loginBox" hidden>
+  <div class="login-art">
+    <div class="plate"><img src="icons/logo.png" alt="أسواق رحمة"></div>
+    <span class="pill">Admin</span>
+    <h1>دخول المسؤول</h1>
+    <p>لوحة التحكم الخاصة بإدارة العروض والمنتجات والعمال والشكاوى.</p>
+  </div>
+  <div class="login-form-side">
+    <section class="login-card">
+      <h2>تسجيل دخول الأدمن</h2>
+      <p class="sub">أدخل بياناتك للمتابعة</p>
+      <form id="loginForm" autocomplete="on">
+        <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required dir="ltr"></div>
+        <div class="field"><label for="pass">كلمة المرور</label><div class="pwd"><input id="pass" type="password" autocomplete="current-password" required dir="ltr"><button type="button" id="pwToggle">إظهار</button></div></div>
+        <p id="loginErr" class="errp" hidden></p>
+        <button class="btn dg block" type="submit" id="loginBtn">دخول</button>
+      </form>
+    </section>
+  </div>
+</div>
+
+<!-- اللوحة -->
+<div class="shell" id="panel" hidden>
+  <aside class="side" id="side">
+    <div class="logo"><img src="icons/logo.png" alt="أسواق رحمة"></div>
+    <nav id="atabs">
+      <button type="button" data-tab="dash" class="on"><svg class="ic"><use href="#i-dash"/></svg>لوحة التحكم</button>
+      <button type="button" data-tab="banners"><svg class="ic"><use href="#i-image"/></svg>البانرات</button>
+      <button type="button" data-tab="offers"><svg class="ic"><use href="#i-tag"/></svg>العروض</button>
+      <button type="button" data-tab="products"><svg class="ic"><use href="#i-box"/></svg>المنتجات</button>
+      <button type="button" data-tab="audit"><svg class="ic"><use href="#i-log"/></svg>السجل</button>
+      <button type="button" data-tab="complaints"><svg class="ic"><use href="#i-msg"/></svg>الشكاوى<span class="bdg" id="cmpBadge" hidden>0</span></button>
+      <button type="button" data-tab="workers"><svg class="ic"><use href="#i-users"/></svg>العمال</button>
+    </nav>
+    <button class="out" id="outBtn" type="button"><svg class="ic"><use href="#i-out"/></svg>تسجيل الخروج</button>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="main">
+    <div class="topbar">
+      <button class="icon-btn burger" id="burger" type="button" aria-label="القائمة"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <h1 id="pageTitle">لوحة التحكم</h1>
+      <span class="net-bar" id="netBar"><i></i><span id="netBarTxt">متصل</span></span>
+      <span id="who" class="who" hidden></span>
+    </div>
+    <div class="content">
+
+    <div id="tab-dash">
+      <div class="stats">
+        <div class="stat"><span class="ico"><svg class="ic"><use href="#i-box"/></svg></span><div><b id="stP">—</b><span>منتج</span></div></div>
+        <div class="stat"><span class="ico"><svg class="ic"><use href="#i-tag"/></svg></span><div><b id="stO">—</b><span>عرض نشط</span></div></div>
+        <div class="stat"><span class="ico"><svg class="ic"><use href="#i-users"/></svg></span><div><b id="stW">—</b><span>عامل</span></div></div>
+        <div class="stat"><span class="ico"><svg class="ic"><use href="#i-msg"/></svg></span><div><b id="stC">—</b><span>شكوى جديدة</span></div></div>
+      </div>
+      <div class="qa">
+        <button class="p" type="button" data-go="banners"><svg class="ic"><use href="#i-image"/></svg><span>إضافة بانر<small>إعلان في واجهة الزبائن</small></span></button>
+        <button class="o" type="button" data-go="offers"><svg class="ic"><use href="#i-tag"/></svg><span>إضافة عرض<small>سعر قديم مشطوب وسعر جديد</small></span></button>
+        <button type="button" data-go="products"><svg class="ic"><use href="#i-box"/></svg><span>المنتجات<small>تعديل سعر أو إخفاء</small></span></button>
+      </div>
+      <div class="cols2">
+        <div class="card"><h2>آخر التغييرات</h2><div id="dRecent"></div></div>
+        <div class="card"><h2>البانرات المعروضة الآن</h2><div id="livePreview"></div></div>
+      </div>
+    </div>
+
+    <div id="tab-banners" hidden>
+      <div class="card">
+        <div class="admin-head"><h2>البانرات الإعلانية</h2><button class="btn" id="addBtn" type="button"><svg class="ic"><use href="#i-plus"/></svg>إضافة بانر</button></div>
+        <p class="hint" style="margin:0">المفعّلة وضمن تاريخها فقط هي التي تظهر للزبائن.</p>
+      </div>
+      <div id="listMsg" class="empty" hidden></div>
+      <div class="blist" id="blist"></div>
+    </div>
+
+    <div id="tab-offers" hidden>
+      <div class="card">
+        <div class="admin-head"><h2>عروض المنتجات</h2><button class="btn or" id="oAdd" type="button"><svg class="ic"><use href="#i-plus"/></svg>إضافة عرض</button></div>
+        <p class="hint" style="margin:0">اختر منتجاً وحدّد سعر العرض وصورته. يرى الزبون السعر القديم مشطوباً والسعر الجديد.</p>
+      </div>
+      <div id="oMsg" class="empty" hidden>لا توجد عروض بعد.</div>
+      <div class="blist" id="oList"></div>
+    </div>
+
+    <div id="tab-products" hidden>
+      <div class="card">
+        <div class="admin-head"><h2>المنتجات</h2><button class="btn" id="pAdd" type="button"><svg class="ic"><use href="#i-plus"/></svg>منتج جديد</button></div>
+        <p class="hint" style="margin:0 0 8px">ابحث بالاسم أو الباركود لتعديل سعر أو إخفاء منتج. التعديلات تظهر للزبائن فوراً.</p>
+        <input class="srch" id="pSearch" placeholder="ابحث عن منتج…" aria-label="بحث">
+        <div id="pResults"></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h2>التعديلات والإضافات (<span id="ovCount">0</span>)</h2><div id="ovList"></div></div>
+    </div>
+
+    <div id="tab-audit" hidden>
+      <div class="card">
+        <h2>سجل التغييرات</h2>
+        <div class="grid2">
+          <div class="field"><label for="aUser">العامل</label><select id="aUser"><option value="">الكل</option></select></div>
+          <div class="field"><label for="aQ">بحث</label><input id="aQ" placeholder="اسم أو باركود"></div>
+        </div>
+        <p class="hint" id="aStats" style="margin:0"></p>
+        <div id="aList"></div>
+      </div>
+    </div>
+
+    <div id="tab-complaints" hidden>
+      <div class="card">
+        <div class="admin-head"><h2>شكاوى الزبائن</h2>
+          <select id="cFilter" class="srch" style="width:auto;margin:0"><option value="">الكل</option><option value="new">جديدة</option><option value="called">تم الاتصال</option><option value="done">محلولة</option></select></div>
+        <div id="cList"></div>
+      </div>
+    </div>
+
+    <div id="tab-workers" hidden>
+      <div class="card">
+        <h2>العمال</h2>
+        <p class="hint" style="margin:0 0 10px">1) أنشئ حساب العامل في Supabase ← Authentication ← Users ← Add user (Auto Confirm). 2) أضف بريده هنا. العامل يدخل من <b>worker.html</b>.</p>
+        <form id="wForm" class="grid2" novalidate>
+          <div class="field"><label for="wEmail">بريد العامل</label><input id="wEmail" type="email" dir="ltr" required></div>
+          <div class="field"><label for="wName">اسمه</label><input id="wName" maxlength="80" required></div>
+        </form>
+        <p id="wErr" class="errp" hidden></p>
+        <button class="btn dg" id="wAdd" type="button"><svg class="ic"><use href="#i-plus"/></svg>إضافة عامل</button>
+        <div id="wList"></div>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة إضافة/تعديل -->
+<div class="modal-wrap" id="modalWrap">
+  <form class="modal" id="form" novalidate>
+    <h3 id="formTitle">بانر جديد</h3>
+    <div class="field"><label for="fTitle">العنوان *</label><input id="fTitle" maxlength="120" required></div>
+    <div class="field"><label for="fDesc">الوصف</label><textarea id="fDesc" rows="2" maxlength="300"></textarea></div>
+    <div class="field">
+      <label>الصورة</label>
+      <label class="drop" for="fFile"><svg class="ic" style="width:30px;height:30px"><use href="#i-image"/></svg><div id="dropTxt">اضغط لاختيار صورة (يُفضّل أفقية 16:7، مثلاً 1280×560)</div></label>
+      <input id="fFile" type="file" accept="image/*" hidden>
+      <span class="hint" id="imgInfo"></span>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="fStart">يبدأ في</label><input id="fStart" type="datetime-local"></div>
+      <div class="field"><label for="fEnd">ينتهي في</label><input id="fEnd" type="datetime-local"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="fOrder">الترتيب (الأصغر أولاً)</label><input id="fOrder" type="number" step="1" value="0"></div>
+      <div class="field"><label>الحالة</label><label style="display:flex;align-items:center;gap:10px;min-height:46px"><span class="switch"><input id="fActive" type="checkbox" checked><i></i></span><span>مفعّل</span></label></div>
+    </div>
+    <p class="hint" style="margin:0 0 6px">المعاينة:</p>
+    <div class="prev-box"><div id="formPreview"></div></div>
+    <p id="formErr" style="color:var(--red);font-weight:700;margin:10px 0 0" hidden></p>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button class="btn dg" style="flex:1" type="submit" id="saveBtn">حفظ</button>
+      <button class="btn soft" type="button" id="cancelBtn">إلغاء</button>
+    </div>
+  </form>
+</div>
+<!-- نافذة تعديل منتج -->
+<div class="modal-wrap" id="pModalWrap">
+  <form class="modal" id="pModal" novalidate>
+    <h3 id="pmTitle">منتج</h3>
+    <div class="field"><label for="pmCode">الباركود</label><input id="pmCode" inputmode="numeric" dir="ltr"></div>
+    <div class="field"><label for="pmName">الاسم *</label><input id="pmName" maxlength="160"></div>
+    <div class="field"><label for="pmPrice">سعر البيع (دج) *</label><input id="pmPrice" inputmode="decimal" dir="ltr"></div>
+    <p id="pmErr" style="color:var(--red);font-weight:700;margin:0" hidden></p>
+    <div style="display:flex;gap:10px;margin-top:14px"><button class="btn dg" style="flex:1" type="submit" id="pmSave">حفظ</button><button class="btn soft" type="button" id="pmCancel">إلغاء</button></div>
+  </form>
+</div>
+<!-- نافذة عرض -->
+<div class="modal-wrap" id="oModalWrap">
+  <form class="modal" id="oForm" novalidate>
+    <h3 id="oTitle">عرض جديد</h3>
+    <div class="field"><label for="oSearch">المنتج (ابحث بالاسم أو الباركود)</label><input id="oSearch" placeholder="ابحث…" autocomplete="off"><div class="pick" id="oPick" hidden></div></div>
+    <div class="field"><label for="oName">اسم المنتج *</label><input id="oName" maxlength="160"></div>
+    <div class="field"><label for="oCode">الباركود</label><input id="oCode" inputmode="numeric" dir="ltr"></div>
+    <div class="grid2">
+      <div class="field"><label for="oOld">السعر القديم (دج) *</label><input id="oOld" inputmode="decimal" dir="ltr"></div>
+      <div class="field"><label for="oNew">سعر العرض (دج) *</label><input id="oNew" inputmode="decimal" dir="ltr"></div>
+    </div>
+    <div class="field"><label>صورة العرض</label>
+      <label class="drop" for="oFile"><svg class="ic" style="width:30px;height:30px"><use href="#i-image"/></svg><div id="oDrop">اضغط لاختيار صورة المنتج (مربعة تُقصّ تلقائياً)</div></label>
+      <input id="oFile" type="file" accept="image/*" hidden>
+      <img id="oPrev" alt="" style="display:none;width:110px;height:110px;object-fit:cover;border-radius:14px;margin-top:8px">
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="oStart">يبدأ في</label><input id="oStart" type="datetime-local"></div>
+      <div class="field"><label for="oEnd">ينتهي في</label><input id="oEnd" type="datetime-local"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="oOrder">الترتيب</label><input id="oOrder" type="number" step="1" value="0"></div>
+      <div class="field"><label>الحالة</label><label style="display:flex;align-items:center;gap:10px;min-height:46px"><span class="switch"><input id="oActive" type="checkbox" checked><i></i></span><span>مفعّل</span></label></div>
+    </div>
+    <p id="oErr" class="errp" hidden></p>
+    <div style="display:flex;gap:10px"><button class="btn dg" style="flex:1" type="submit" id="oSave">حفظ</button><button class="btn soft" type="button" id="oCancel">إلغاء</button></div>
+  </form>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="js/config.js"></script>
+<script src="js/util.js"></script>
+<script src="js/supa.js"></script>
+<script src="js/store.js"></script>
+<script src="js/products.js"></script>
+<script src="js/promo.js"></script>
+<script src="js/offers.js"></script>
+<script src="js/admin3.js"></script>
+<script src="js/admin2.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

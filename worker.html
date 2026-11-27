@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B6B3A">
+<meta name="robots" content="noindex">
+<title>بوابة العمال — أسواق رحمة</title>
+<link rel="icon" href="icons/favicon.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M18 8v8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M16 8l4 4-4 4M20 12H9"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<div id="noCfg" class="login-page" hidden><div class="login-form-side" style="grid-column:1/-1"><section class="login-card"><h2>لم يتم ربط Supabase بعد</h2><p>افتح <b>js/config.js</b> وضع <b>SUPABASE_URL</b> و<b>SUPABASE_ANON_KEY</b>.</p></section></div></div>
+
+<div class="login-page" id="loginBox" hidden>
+  <div class="login-art">
+    <div class="plate"><img src="icons/logo.png" alt="أسواق رحمة"></div>
+    <span class="pill">Employee</span>
+    <h1>بوابة العمال</h1>
+    <p>إضافة المنتجات وتعديل الأسعار بسهولة، وكل عملية تُسجَّل باسمك.</p>
+  </div>
+  <div class="login-form-side">
+    <section class="login-card">
+      <h2>دخول العامل</h2>
+      <p class="sub">سجّل دخولك لإدارة المنتجات</p>
+      <form id="loginForm" autocomplete="on">
+        <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required dir="ltr"></div>
+        <div class="field"><label for="pass">كلمة المرور</label><div class="pwd"><input id="pass" type="password" autocomplete="current-password" required dir="ltr"><button type="button" id="pwToggle">إظهار</button></div></div>
+        <p id="loginErr" class="errp" hidden></p>
+        <button class="btn dg block" type="submit" id="loginBtn">دخول</button>
+      </form>
+    </section>
+  </div>
+</div>
+
+<div class="shell" id="panel" hidden>
+  <aside class="side" id="side">
+    <div class="logo"><img src="icons/logo.png" alt="أسواق رحمة"></div>
+    <nav id="wtabs">
+      <button type="button" data-p="home" class="on"><svg class="ic"><use href="#i-dash"/></svg>الرئيسية</button>
+      <button type="button" data-p="add"><svg class="ic"><use href="#i-scan"/></svg>مسح وإضافة منتج</button>
+      <button type="button" data-p="mine"><svg class="ic"><use href="#i-log"/></svg>منتجاتي وسجلّي</button>
+      <button type="button" data-p="me"><svg class="ic"><use href="#i-user"/></svg>حسابي</button>
+    </nav>
+    <button class="out" id="outBtn" type="button"><svg class="ic"><use href="#i-out"/></svg>تسجيل الخروج</button>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="main">
+    <div class="topbar">
+      <button class="icon-btn burger" id="burger" type="button" aria-label="القائمة"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <h1 id="pageTitle">الرئيسية</h1>
+      <span class="net-bar" id="netBar"><i></i><span id="netBarTxt">متصل</span></span>
+      <span id="who" class="who" hidden></span>
+    </div>
+    <div class="content">
+
+      <div class="wpage on" id="wp-home">
+        <div class="card" style="margin-bottom:14px;background:linear-gradient(135deg,var(--dg),var(--g));color:#fff"><h2 style="color:#fff;margin:0">مرحباً <span id="hiName"></span> 👋</h2><p style="margin:4px 0 0;opacity:.92">ابدأ بمسح باركود منتج لتعديل سعره أو إضافته.</p></div>
+        <div class="stats">
+          <div class="stat"><span class="ico"><svg class="ic"><use href="#i-log"/></svg></span><div><b id="sToday">0</b><span>عمليات اليوم</span></div></div>
+          <div class="stat"><span class="ico"><svg class="ic"><use href="#i-plus"/></svg></span><div><b id="sNew">0</b><span>منتجات أضفتها</span></div></div>
+          <div class="stat"><span class="ico"><svg class="ic"><use href="#i-box"/></svg></span><div><b id="sAll">0</b><span>إجمالي ما سجّلته</span></div></div>
+        </div>
+        <div class="qa">
+          <button class="p" type="button" data-p="add" id="qaScan"><svg class="ic"><use href="#i-scan"/></svg><span>مسح الباركود<small>بالكاميرا أو يدوياً</small></span></button>
+          <button class="o" type="button" data-p="add" id="qaAdd"><svg class="ic"><use href="#i-plus"/></svg><span>إضافة منتج جديد<small>باركود واسم وسعر</small></span></button>
+        </div>
+        <div class="card"><h2>آخر ما سجّلته</h2><div id="recentHome"></div></div>
+      </div>
+
+      <div class="wpage" id="wp-add">
+        <div class="card">
+          <h2>مسح وإضافة / تعديل منتج</h2>
+          <p class="hint" style="margin:0 0 10px">امسح باركود المنتج أو اكتبه. إذا كان موجوداً تعدّل سعره، وإذا لم يكن تضيفه كمنتج جديد. التغيير يُطبَّق فوراً.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <button class="btn" id="camBtn" type="button"><svg class="ic"><use href="#i-scan"/></svg>مسح بالكاميرا</button>
+          </div>
+          <div id="camBox" hidden style="position:relative;border-radius:14px;overflow:hidden;background:#000;margin-bottom:10px">
+            <video id="wVideo" playsinline muted style="width:100%;max-height:300px;object-fit:cover;display:block"></video>
+            <div class="scan-frame" style="height:110px;min-height:0;top:50%;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)" aria-hidden="true"></div>
+            <button class="btn soft" id="camStop" type="button" style="position:absolute;top:8px;inset-inline-start:8px;min-height:36px;padding:4px 12px">إغلاق</button>
+          </div>
+          <form id="codeForm" class="manual" style="margin:0">
+            <input id="code" inputmode="numeric" dir="ltr" placeholder="الباركود" aria-label="الباركود">
+            <button class="btn dg" type="submit"><svg class="ic"><use href="#i-search"/></svg>بحث</button>
+          </form>
+        </div>
+        <form class="card" id="pForm" hidden novalidate style="margin-top:14px">
+          <p id="pState" style="margin:0 0 10px;font-weight:800"></p>
+          <div class="field"><label for="pName">اسم المنتج *</label><input id="pName" maxlength="160" required></div>
+          <div class="field"><label for="pPrice">سعر البيع (دج) *</label><input id="pPrice" inputmode="decimal" dir="ltr" required></div>
+          <p id="pErr" class="errp" hidden></p>
+          <div style="display:flex;gap:10px">
+            <button class="btn dg" style="flex:1" id="pSave" type="submit"><svg class="ic"><use href="#i-check"/></svg>حفظ</button>
+            <button class="btn soft" id="pCancel" type="button">إلغاء</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="wpage" id="wp-mine">
+        <div class="card" id="recentCard">
+          <h2>منتجاتي وسجلّي</h2>
+          <p class="hint" style="margin:0 0 8px">كل ما سجّلته بنفسك. «مطبّق» يعني أنه ظاهر للزبائن الآن.</p>
+          <div class="tscroll"><table class="tbl"><thead><tr><th>المنتج</th><th>الباركود</th><th>السعر</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody id="recent"></tbody></table></div>
+          <p class="empty" id="recentEmpty" hidden>لم تسجّل أي منتج بعد.</p>
+        </div>
+      </div>
+
+      <div class="wpage" id="wp-me">
+        <div class="card" style="max-width:480px">
+          <h2>حسابي</h2>
+          <div class="rrow"><b>الاسم</b><span id="meName">—</span></div>
+          <div class="rrow"><b>البريد</b><span id="meEmail" dir="ltr">—</span></div>
+          <div class="rrow"><b>عدد عملياتي</b><span id="meCount">0</span></div>
+          <button class="btn red block" id="outBtn2" type="button" style="margin-top:14px"><svg class="ic"><use href="#i-out"/></svg>تسجيل الخروج</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="js/config.js"></script>
+<script src="js/util.js"></script>
+<script src="js/store.js"></script>
+<script src="js/supa.js"></script>
+<script src="js/products.js"></script>
+<script src="js/barcode.js"></script>
+<script src="js/scanner.js"></script>
+<script src="js/worker.js"></script>
+</body>
+</html>
