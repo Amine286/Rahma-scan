@@ -222,7 +222,7 @@
       $('notice').textContent = (P.updated ? tx('home.updated', P.updated) : '') + tx('home.notice');
     }
   }
-  var offList = [], bulkList = [], openSecs = {};   // كل الأقسام (العروض وغيرها) مطوية حتى يضغط عليها الزبون
+  var offList = [], bulkList = [], openSecs = {}, offAll = false, OFF_PREVIEW = 6;   // كل الأقسام (العروض وغيرها) مطوية حتى يضغط عليها الزبون
   // قسم قابل للطي: عنوان (اسم القسم + العدد + سهم) ثم المنتجات داخله
   function accHtml(key, name, n, bodyHtml) {
     var on = !!openSecs[key];
@@ -234,9 +234,10 @@
     var groups = B.groups(bulkList);
     $('secBar').hidden = true; $('secBar').innerHTML = '';
     $('offersSec').hidden = !offList.length;
-    $('offersTitle').innerHTML = '';
-    $('offers').className = '';
-    $('offers').innerHTML = offList.length ? accHtml('offers', tx('home.offers'), offList.length, offList.map(function (p, i) { return O.cardHtml(p, i); }).join('')) : '';
+    // العروض الخاصة تظهر مباشرة (بلا طي) ليراها الزبون أول ما يدخل
+    var cut = offAll ? 1e9 : OFF_PREVIEW;
+    $('offersTitle').innerHTML = '<div class="sec-title"><h2>' + esc(tx('home.offers')) + '</h2>' + (offList.length > cut ? '<button class="more" type="button" data-more="offers">' + tx('home.showall', offList.length) + '</button>' : '') + '</div>';
+    $('offers').innerHTML = offList.map(function (p, i) { return i < cut ? O.cardHtml(p, i) : ''; }).join('');
     $('bulkSec').hidden = !bulkList.length;
     $('bulk').innerHTML = groups.map(function (g) {
       return accHtml('g:' + g.name, g.name, g.items.length, g.items.map(function (x) { return B.cardHtml(x.it, x.i); }).join(''));
@@ -287,6 +288,7 @@
     $('fab').addEventListener('click', function () { go('list'); });
     $('cmpOpen').addEventListener('click', openComplaint);
     $('v-home').addEventListener('click', function (e) {
+      var m = e.target.closest('[data-more]'); if (m) { offAll = true; renderSections(); return; }
       var b = e.target.closest('[data-acc]'); if (b) toggleSection(b.getAttribute('data-acc'));
     });
     $('offers').addEventListener('click', function (e) {
