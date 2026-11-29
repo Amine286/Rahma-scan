@@ -429,3 +429,14 @@ html[data-theme="dark"] .hbtn .moon { display: none; } html[data-theme="dark"] .
 .foot .btn { align-self: center; }
 .foot .dev { padding-top: 12px; border-top: 1px dashed var(--ln); }
 .foot .dev a { font-weight: 800; color: var(--dg); text-decoration: none; margin-inline-start: 6px; }
+
+/* ===== أقسام قابلة للطي في الصفحة الرئيسية (عروض / بقوليات / لحوم …) ===== */
+.acc { background: var(--wh, #fff); border-radius: 18px; box-shadow: var(--sh-sm); margin-top: 12px; overflow: hidden; }
+.acc-h { width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: transparent; font: inherit; color: var(--dg); padding: 16px 16px; cursor: pointer; text-align: start; }
+.acc-h .t { font-size: 18px; font-weight: 800; flex: 1; display: flex; align-items: center; gap: 8px; }
+.acc-h .t::before { content: ""; width: 6px; height: 22px; border-radius: 3px; background: var(--or); flex: none; }
+.acc-h .n { background: var(--soft); color: var(--dg); font-weight: 800; font-size: 13px; min-width: 28px; text-align: center; padding: 3px 9px; border-radius: 999px; }
+.acc-h .chev { width: 22px; height: 22px; transition: transform .2s; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.acc.on .acc-h .chev { transform: rotate(180deg); }
+.acc-b { padding: 0 12px 14px; }
+.acc-b[hidden] { display: none; }
