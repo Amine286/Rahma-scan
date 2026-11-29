@@ -406,3 +406,117 @@ end $$;
 drop trigger if exists wr_decide on public.worker_requests;
 create trigger wr_decide before update of status on public.worker_requests
   for each row when (old.status is distinct from new.status) execute function public.wr_decide();
+
+-- ============================================================
+-- 3هـ) «غير متوفر» + المنتجات غير المدمجة (باركودات مسحها الزبائن ولم نجدها)
+-- ============================================================
+
+-- وجود صف = المنتج «غير متوفر حالياً»؛ حذف الصف = متوفر من جديد
+create table if not exists public.stock_flags (
+  barcode text primary key check (barcode ~ '^[0-9]{6,14}$'),
+  name text,
+  updated_by_name text,
+  updated_at timestamptz not null default now()
+);
+alter table public.stock_flags enable row level security;
+grant select (barcode, updated_at) on public.stock_flags to anon;
+grant select, insert, update, delete on public.stock_flags to authenticated;
+
+drop policy if exists "stock public read" on public.stock_flags;
+create policy "stock public read" on public.stock_flags for select to anon, authenticated using (true);
+drop policy if exists "stock staff write" on public.stock_flags;
+create policy "stock staff write" on public.stock_flags for insert to authenticated
+  with check (public.is_worker() or public.is_admin());
+drop policy if exists "stock staff update" on public.stock_flags;
+create policy "stock staff update" on public.stock_flags for update to authenticated
+  using (public.is_worker() or public.is_admin()) with check (public.is_worker() or public.is_admin());
+drop policy if exists "stock staff delete" on public.stock_flags;
+create policy "stock staff delete" on public.stock_flags for delete to authenticated
+  using (public.is_worker() or public.is_admin());
+
+create or replace function public.stock_before()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  new.updated_by_name := public.actor_name();
+  new.updated_at := now();
+  return new;
+end $$;
+drop trigger if exists stock_before on public.stock_flags;
+create trigger stock_before before insert or update on public.stock_flags
+  for each row execute function public.stock_before();
+
+-- باركودات لم يجدها الزبون (لا تُخزَّن أي بيانات عن الزبون، فقط الباركود وعدد المرات)
+create table if not exists public.unknown_scans (
+  barcode text primary key check (barcode ~ '^[0-9]{6,14}$'),
+  hits int not null default 1,
+  price_hint numeric(10,2),                 -- سعر من ملف استيراد (إن وُجد)
+  status text not null default 'new' check (status in ('new','ignored')),
+  first_at timestamptz not null default now(),
+  last_at timestamptz not null default now()
+);
+alter table public.unknown_scans enable row level security;
+grant select, insert, update, delete on public.unknown_scans to authenticated;
+drop policy if exists "unknown admin all" on public.unknown_scans;
+create policy "unknown admin all" on public.unknown_scans for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+-- الزبون (بلا حساب) يبلّغ عبر هذه الدالة فقط؛ سقف 5000 صف حتى لا يُملأ الجدول عبثاً
+create or replace function public.report_unknown(code text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if code is null or code !~ '^[0-9]{6,14}$' then return; end if;
+  if exists (select 1 from public.unknown_scans where barcode = code) then
+    update public.unknown_scans set hits = hits + 1, last_at = now() where barcode = code;
+  elsif (select count(*) from public.unknown_scans) < 5000 then
+    insert into public.unknown_scans(barcode, hits) values (code, 1);
+  end if;
+end $$;
+revoke all on function public.report_unknown(text) from public;
+grant execute on function public.report_unknown(text) to anon, authenticated;
+
+-- عند إضافة المنتج للقاعدة يختفي من قائمة غير المدمجة
+create or replace function public.unknown_clear()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.unknown_scans where barcode = new.barcode;
+  return new;
+end $$;
+drop trigger if exists unknown_clear on public.product_overlay;
+create trigger unknown_clear after insert on public.product_overlay
+  for each row execute function public.unknown_clear();
+
+
+-- ============================================================
+-- 3و) استيراد الأسعار + إحصاءات المسح (بلا أي بيانات شخصية)
+-- ============================================================
+
+-- الباركودات القادمة من ملف الاستيراد لم يمسحها أحد بعد: عدّاد المسح يبدأ من 0
+alter table public.unknown_scans alter column hits set default 0;
+
+-- عدّاد يومي لكل منتج: كم مرة فُتحت بطاقته (من المسح أو من البحث). لا يُخزَّن أي شيء عن الزبون.
+create table if not exists public.scan_stats (
+  day date not null default current_date,
+  barcode text not null check (barcode ~ '^[0-9]{6,14}$'),
+  src text not null default 'scan' check (src in ('scan','search')),
+  hits int not null default 1,
+  primary key (day, barcode, src)
+);
+alter table public.scan_stats enable row level security;
+grant select on public.scan_stats to authenticated;
+drop policy if exists "stats admin read" on public.scan_stats;
+create policy "stats admin read" on public.scan_stats for select to authenticated using (public.is_admin());
+
+create or replace function public.report_scan(code text, source text default 'scan')
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if code is null or code !~ '^[0-9]{6,14}$' then return; end if;
+  if source not in ('scan','search') then source := 'scan'; end if;
+  if exists (select 1 from public.scan_stats where day = current_date and barcode = code and src = source) then
+    update public.scan_stats set hits = hits + 1 where day = current_date and barcode = code and src = source;
+  elsif (select count(*) from public.scan_stats where day = current_date) < 4000 then
+    insert into public.scan_stats(barcode, src) values (code, source);
+    delete from public.scan_stats where day < current_date - 90;    -- تنظيف: نحتفظ بـ 90 يوماً فقط
+  end if;
+end $$;
+revoke all on function public.report_scan(text, text) from public;
+grant execute on function public.report_scan(text, text) to anon, authenticated;
