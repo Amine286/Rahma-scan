@@ -20,7 +20,7 @@
   var ACT = { add: 'إضافة', edit: 'تعديل', hide: 'إخفاء', restore: 'استرجاع', revert: 'تراجع' };
 
   /* ---------- التبويبات ---------- */
-  var TITLES = { dash: 'لوحة التحكم', banners: 'البانرات', offers: 'العروض', bulk: 'البقوليات والأقسام', products: 'المنتجات', audit: 'سجل التغييرات', complaints: 'الشكاوى', workers: 'العمال' };
+  var TITLES = { dash: 'لوحة التحكم', banners: 'البانرات', offers: 'العروض', bulk: 'البقوليات والأقسام', stock: 'غير متوفر', unknown: 'منتجات غير مدمجة', import: 'استيراد أسعار', reports: 'التقارير والنسخ الاحتياطي', products: 'المنتجات', audit: 'سجل التغييرات', complaints: 'الشكاوى', workers: 'العمال' };
   function setTab(t) {
     tab = t;
     U.qa('#atabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === t); });
@@ -31,13 +31,14 @@
     if (t === 'audit') loadAudit();
     if (t === 'workers') loadWorkers();
     if (SM.admin3) SM.admin3.onTab(t);
+    if (SM.admin4) SM.admin4.onTab(t);
   }
-  A.setTab = setTab;
+  A.setTab = setTab; A.openModal = function (c, h) { openModal(c, h); };
   // أزرار «تعديل / حذف» تحت كل عملية في السجل وآخر التغييرات (السجل نفسه يبقى محفوظاً)
-  A.logButtons = function (l) {
+  A.logButtons = function (l, dash) {
     var code = String(l.barcode || ''), isP = /^[0-9]{6,14}$/.test(code), isB = /^W[0-9]{5}$/.test(code) || (!isP && code);
-    if (l.action === 'revert') return '';
-    return '<div class="rbtn" data-lcode="' + esc(code) + '" data-lname="' + esc(l.name || '') + '"><button class="btn soft xs" data-la="edit" type="button">تعديل</button><button class="btn red xs" data-la="del" type="button">حذف المنتج</button></div>';
+    if (l.action === 'revert') return dash ? '<div class="rbtn"><button class="btn line xs" data-la="hide" type="button">إخفاء من هنا</button></div>' : '';
+    return '<div class="rbtn" data-lcode="' + esc(code) + '" data-lname="' + esc(l.name || '') + '"><button class="btn soft xs" data-la="edit" type="button">تعديل</button><button class="btn red xs" data-la="del" type="button">حذف المنتج</button>' + (dash ? '<button class="btn line xs" data-la="hide" type="button">إخفاء من هنا</button>' : '') + '</div>';
   };
   A.logClick = function (e) {
     var b = e.target.closest('[data-la]'); if (!b) return;
@@ -88,13 +89,13 @@
         (it.b ? '<div class="btns"><button class="btn soft" data-a="edit" type="button">تعديل</button><button class="btn line" data-a="hide" type="button">إخفاء</button></div>' : '') + '</div>';
     }).join('') : '<p class="empty">' + (digits.length >= 6 && digits === q ? 'الباركود غير موجود — استعمل «منتج جديد».' : 'لا نتائج.') + '</p>';
   }
-  function openModal(code) {
+  function openModal(code, hintPrice) {
     editingCode = code || null;
     var f = code ? P.byBarcode(code) : null;
     var o = ovRows.filter(function (x) { return x.barcode === code; })[0];
-    $('pmTitle').textContent = code ? 'تعديل منتج' : 'منتج جديد';
+    $('pmTitle').textContent = code ? (f || o ? 'تعديل منتج' : 'إضافة منتج غير مدمج') : 'منتج جديد';
     $('pmCode').value = code || ''; $('pmCode').readOnly = !!code;
-    $('pmName').value = (o && o.name) || (f && f.n) || ''; $('pmPrice').value = (o && o.price) || (f && f.p) || '';
+    $('pmName').value = (o && o.name) || (f && f.n) || ''; $('pmPrice').value = (o && o.price) || (f && f.p) || hintPrice || '';
     $('pmErr').hidden = true; $('pModalWrap').classList.add('on'); $(code ? 'pmPrice' : 'pmCode').focus();
   }
   function closeModal() { $('pModalWrap').classList.remove('on'); }

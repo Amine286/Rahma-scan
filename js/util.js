@@ -29,12 +29,13 @@
   U.markOk = function () { U.lsSet('sm_last_ok', Date.now()); document.dispatchEvent(new CustomEvent('sm:ok')); };
   U.lastOk = function () { return U.lsGet('sm_last_ok', 0); };
   U.ago = function (ts) {
-    if (!ts) return 'لم يتم بعد';
+    var T = window.SM.t || function (k, n) { return { 'ago.never': 'لم يتم بعد', 'ago.now': 'الآن', 'ago.min': 'قبل ' + n + ' د', 'ago.hour': 'قبل ' + n + ' سا', 'ago.day': 'قبل ' + n + ' يوم' }[k]; };
+    if (!ts) return T('ago.never');
     var s = Math.max(0, (Date.now() - ts) / 1000);
-    if (s < 60) return 'الآن';
-    if (s < 3600) return 'قبل ' + Math.floor(s / 60) + ' د';
-    if (s < 86400) return 'قبل ' + Math.floor(s / 3600) + ' سا';
-    return 'قبل ' + Math.floor(s / 86400) + ' يوم';
+    if (s < 60) return T('ago.now');
+    if (s < 3600) return T('ago.min', Math.floor(s / 60));
+    if (s < 86400) return T('ago.hour', Math.floor(s / 3600));
+    return T('ago.day', Math.floor(s / 86400));
   };
   U.cfg = function () { return window.SM_CONFIG || {}; };
 })();

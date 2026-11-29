@@ -112,6 +112,22 @@
     if (pr) $('pPromo').textContent = 'تنبيه: هذا المنتج في عرض بسعر ' + U.fmt(pr.promo_price) + ' دج. الحقل أدناه هو السعر الأساسي (العادي) فقط.';
     $('pErr').hidden = true; show('pForm', true);
     $(found ? 'pPrice' : 'pName').focus();
+    var sb = $('pStock'); sb.hidden = !found;
+    if (found) { sb.textContent = '…'; SM.stock.has(cur.code).then(function (o) { if (cur && cur.code === found.b) setStockBtn(o); }).catch(function () { sb.hidden = true; }); }
+  }
+  // زر «غير متوفر / إرجاع متوفر»
+  function setStockBtn(o) {
+    var sb = $('pStock'); cur.oos = o;
+    sb.textContent = o ? 'هذا المنتج «غير متوفر» الآن — اضغط لإرجاعه «متوفر»' : 'تعليم المنتج «غير متوفر» (نفد من المحل)';
+    sb.className = 'btn block ' + (o ? 'dg' : 'line');
+  }
+  function toggleStock() {
+    if (!cur || !cur.found) return;
+    var b = $('pStock'), want = !cur.oos, c = cur; b.disabled = true;
+    SM.stock.set(c.code, $('pName').value || c.found.n, want)
+      .then(function () { U.toast(want ? 'تم تعليمه غير متوفر' : 'عاد متوفراً'); if (cur === c) setStockBtn(want); })
+      .catch(function (e) { U.toast(errMsg(e), true); })
+      .then(function () { b.disabled = false; });
   }
 
   /* ---- الحفظ ---- */
@@ -124,6 +140,12 @@
     if (!name) return fail('اكتب اسم المنتج.');
     if (!(price > 0) || price >= 10000000) return fail('اكتب سعراً صحيحاً أكبر من صفر.');
     price = Math.round(price * 100) / 100;
+    // تنبيه التغيير الكبير: أكثر من +50% أو أقل من -40% يطلب تأكيداً ثانياً
+    var old = cur.found ? Number(cur.found.p) : 0;
+    if (old > 0 && (price > old * 1.5 || price < old * 0.6) && cur.warned !== price) {
+      cur.warned = price;
+      return fail('تنبيه: السعر سيتغيّر كثيراً (من ' + U.fmt(old) + ' إلى ' + U.fmt(price) + ' دج). إن كان صحيحاً اضغط «حفظ» مرة أخرى للتأكيد.');
+    }
     $('pSave').disabled = true; $('pErr').hidden = true;
     var body = { barcode: cur.code, name: name, price: price, base_name: cur.found ? cur.found.n : null, base_price: cur.found ? cur.found.p : null };
     S.rest('product_overlay?on_conflict=barcode', { method: 'POST', auth: true, body: body, headers: { Prefer: 'resolution=merge-duplicates,return=representation' } })
@@ -207,6 +229,8 @@
     $('goReg').addEventListener('click', function (e) { e.preventDefault(); card('regCard'); });
     $('regBack').addEventListener('click', function () { card('loginCard'); });
     $('stateBack').addEventListener('click', function () { card('loginCard'); });
+    $('pStock').addEventListener('click', toggleStock);
+    $('pPrice').addEventListener('input', function () { if (cur) cur.warned = null; });
     $('wbSearch').addEventListener('input', U.debounce(renderBulk, 150));
     $('wbList').addEventListener('click', function (e) { var b = e.target.closest('[data-save]'); if (b) saveBulkPrice(b); });
     $('outBtn').addEventListener('click', logout); $('outBtn2').addEventListener('click', logout);
@@ -214,7 +238,12 @@
     U.qa('.qa [data-p]').forEach(function (b) { b.addEventListener('click', function () { setPage('add'); if (b.id === 'qaScan') startCam(); else $('code').focus(); }); });
     $('burger').addEventListener('click', function () { $('side').classList.add('open'); $('scrim').classList.add('on'); });
     $('scrim').addEventListener('click', function () { $('side').classList.remove('open'); $('scrim').classList.remove('on'); });
-    $('pwToggle').addEventListener('click', function () { var p = $('pass'), sh = p.type === 'password'; p.type = sh ? 'text' : 'password'; $('pwToggle').textContent = sh ? 'إخفاء' : 'إظهار'; });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('.pwd .eye'); if (!b) return;
+      var inp = b.parentNode.querySelector('input'), show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password'; b.classList.toggle('on', show); b.setAttribute('aria-pressed', show ? 'true' : 'false');
+      b.setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
+    });
     var nb = function () { var on = navigator.onLine !== false, ok = U.lastOk(); $('netBar').classList.toggle('off', !on); $('netBarTxt').textContent = (on ? 'متصل' : 'بدون إنترنت') + (ok ? ' · آخر اتصال ' + U.ago(ok) : ''); };
     window.addEventListener('online', nb); window.addEventListener('offline', nb); document.addEventListener('sm:ok', nb); setInterval(nb, 30000); nb();
     $('camBtn').addEventListener('click', startCam);

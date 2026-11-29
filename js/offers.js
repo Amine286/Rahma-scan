@@ -39,7 +39,7 @@
   };
   O.percent = function (p) { return Math.round((1 - Number(p.promo_price) / Number(p.old_price)) * 100); };
   O.cardHtml = function (p, i) {
-    var u = O.imageUrl(p), cu = esc(U.cfg().CURRENCY || 'دج');
+    var u = O.imageUrl(p), cu = esc(SM.cur());
     return '<button class="pcard" type="button" data-o="' + i + '"><div class="im">' + (u ? '<img src="' + esc(u) + '" alt="" loading="lazy" crossorigin="anonymous">' : '<svg class="ic"><use href="#i-cart"/></svg>') + '</div>' +
       '<span class="off">-' + O.percent(p) + '%</span>' +
       '<div class="bd"><div class="nm" dir="auto">' + esc(p.name) + '</div><div class="pr"><b>' + esc(U.fmt(p.promo_price)) + ' <small>' + cu + '</small></b><s>' + esc(U.fmt(p.old_price)) + '</s></div></div></button>';
@@ -47,9 +47,9 @@
 
   /* ---------- الشكاوى ---------- */
   O.validate = function (d) {
-    if (!/^[0-9+ ]{8,16}$/.test(String(d.phone || '').trim())) return 'اكتب رقم هاتف صحيحاً (أرقام فقط).';
-    if (String(d.message || '').trim().length < 3) return 'اكتب شكواك.';
-    if (Date.now() - U.lsGet('sm_cmp_last', 0) < 30000) return 'انتظر قليلاً قبل إرسال شكوى أخرى.';
+    if (!/^[0-9+ ]{8,16}$/.test(String(d.phone || '').trim())) return SM.t('cmp.err.phone');
+    if (String(d.message || '').trim().length < 3) return SM.t('cmp.err.msg');
+    if (Date.now() - U.lsGet('sm_cmp_last', 0) < 30000) return SM.t('cmp.err.wait');
     return '';
   };
   function clean(d) { var c = { phone: String(d.phone).replace(/\s+/g, ' ').trim(), message: String(d.message).trim().slice(0, 1000) }; var n = String(d.name || '').trim().slice(0, 80); if (n) c.name = n; return c; }
@@ -60,8 +60,8 @@
       if (!e.status || e.status >= 500) {   // لا اتصال: نحفظها ونرسلها لاحقاً تلقائياً
         var q = U.lsGet(QKEY, []); q.push(c); U.lsSet(QKEY, q.slice(-5)); U.lsSet('sm_cmp_last', Date.now()); return 'queued';
       }
-      if (e.status === 429 || /too many/i.test(e.message || '')) throw new Error('أرسلت عدة شكاوى مؤخراً. حاول لاحقاً.');
-      throw new Error('تعذّر الإرسال. تأكد من الرقم والنص.');
+      if (e.status === 429 || /too many/i.test(e.message || '')) throw new Error(SM.t('cmp.err.many'));
+      throw new Error(SM.t('cmp.err.bad'));
     });
   };
   var flushing = false;

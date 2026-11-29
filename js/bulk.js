@@ -27,8 +27,8 @@
   B.all = function () { return list; };
   B.byCode = function (n) { for (var i = 0; i < list.length; i++) if (list[i].code != null && Number(list[i].code) === n) return list[i]; return null; };
   B.label = function (it) { return it.code != null ? 'W' + ('00000' + it.code).slice(-5) : 'B' + String(it.id).replace(/-/g, '').slice(0, 10); };
-  B.unitName = function (it) { return it.unit === 'piece' ? 'قطعة' : 'كغ'; };
-  B.groups = function (arr) { var g = [], m = {}; (arr || []).forEach(function (it, i) { var c = it.category || 'منتجات'; if (!m[c]) { m[c] = { name: c, items: [] }; g.push(m[c]); } m[c].items.push({ it: it, i: i }); }); return g; };
+  B.unitName = function (it) { return it.unit === 'piece' ? SM.t('unit.piece') : SM.t('unit.kg'); };
+  B.groups = function (arr) { var g = [], m = {}; (arr || []).forEach(function (it, i) { var c = it.category || SM.t('common.noprice'); if (!m[c]) { m[c] = { name: c, items: [] }; g.push(m[c]); } m[c].items.push({ it: it, i: i }); }); return g; };
   /* منتج جاهز لورقة المنتج: السعر للكيلو، والكمية بالكيلو */
   B.toProduct = function (it, q) { return { n: it.name, b: B.label(it), p: Number(it.price), kg: it.unit !== 'piece', piece: it.unit === 'piece', q0: q || 1, nobar: it.code == null }; };
   /* قراءة باركود الميزان؛ يعيد null إذا لم يكن ملصق ميزان لمنتج معروف */
@@ -43,7 +43,7 @@
     return { item: it, kg: Math.round(kg * 1000) / 1000 };
   };
   B.cardHtml = function (it, i) {
-    var u = B.imageUrl(it), cu = esc(U.cfg().CURRENCY || 'دج');
+    var u = B.imageUrl(it), cu = esc(SM.cur());
     return '<button class="pcard" type="button" data-b="' + i + '"><div class="im">' + (u ? '<img src="' + esc(u) + '" alt="" loading="lazy" crossorigin="anonymous">' : '<svg class="ic"><use href="#i-cart"/></svg>') + '</div>' +
       '<div class="bd"><div class="nm" dir="auto">' + esc(it.name) + '</div><div class="pr"><b style="color:var(--dg)">' + esc(U.fmt(it.price)) + ' <small>' + cu + ' / ' + B.unitName(it) + '</small></b></div></div></button>';
   };

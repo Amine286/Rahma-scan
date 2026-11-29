@@ -49,7 +49,7 @@
   };
   P.defaultSlide = function () {
     var c = U.cfg();
-    return { title: 'مرحباً بكم في ' + (c.STORE_NAME || 'المحل'), description: 'امسح الباركود واعرف السعر قبل الصندوق' };
+    return { title: SM.t('promo.welcome', SM.storeName() || c.STORE_NAME || ''), description: SM.t('promo.default') };
   };
 
   // ---- مكوّن الإطار المتحرك ----
@@ -60,11 +60,11 @@
     var items = banners && banners.length ? banners : [P.defaultSlide()];
     var n = items.length, idx = 0, timer = null, drag = null;
     var secs = (opts.seconds || U.cfg().PROMO_SECONDS || 5) * 1000;
-    el.className = 'promo'; el.setAttribute('role', 'region'); el.setAttribute('aria-roledescription', 'carousel'); el.setAttribute('aria-label', 'عروض');
+    el.className = 'promo'; el.setAttribute('role', 'region'); el.setAttribute('aria-roledescription', 'carousel'); el.setAttribute('aria-label', SM.t('promo.aria'));
     el.innerHTML = '<div class="promo-track">' + items.map(P.slideHtml).join('') + '</div>' +
-      (n > 1 ? '<button type="button" class="promo-nav prev" aria-label="السابق"><svg class="ic"><use href="#i-chev-r"/></svg></button>' +
-        '<button type="button" class="promo-nav next" aria-label="التالي"><svg class="ic"><use href="#i-chev-l"/></svg></button>' +
-        '<div class="promo-dots">' + items.map(function (_, i) { return '<button type="button" aria-label="شريحة ' + (i + 1) + '" data-i="' + i + '"></button>'; }).join('') + '</div>' : '');
+      (n > 1 ? '<button type="button" class="promo-nav prev" aria-label="' + SM.t('promo.prev') + '"><svg class="ic"><use href="#i-chev-r"/></svg></button>' +
+        '<button type="button" class="promo-nav next" aria-label="' + SM.t('promo.next') + '"><svg class="ic"><use href="#i-chev-l"/></svg></button>' +
+        '<div class="promo-dots">' + items.map(function (_, i) { return '<button type="button" aria-label="' + SM.t('promo.slide', i + 1) + '" data-i="' + i + '"></button>'; }).join('') + '</div>' : '');
     var track = el.querySelector('.promo-track'), dots = U.qa('.promo-dots button', el);
     // الصور التي فشل تحميلها: نحوّل الشريحة إلى نص فقط
     U.qa('img', el).forEach(function (im) { im.addEventListener('error', function () { var s = im.closest('.slide'); im.remove(); if (s) s.classList.add('noimg'); }); });

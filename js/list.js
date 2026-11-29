@@ -33,8 +33,8 @@
   L.budget = function () { var b = Number(U.lsGet(BKEY, 0)); return b > 0 ? b : 0; };
   L.setBudget = function (b) { U.lsSet(BKEY, Number(b) > 0 ? Number(b) : 0); };
   L.text = function () {
-    var cur = U.cfg().CURRENCY || 'دج';
+    var cur = SM.cur(), t = SM.t;
     var lines = items.map(function (i) { return '• ' + i.n + ' × ' + U.fmt(i.q) + ' = ' + U.fmt(L.line(i)) + ' ' + cur; });
-    return (U.cfg().STORE_NAME || '') + ' — قائمة مشترياتي\n' + lines.join('\n') + '\n──────────\nالمجموع: ' + U.fmt(L.total()) + ' ' + cur + '\n(الأسعار إرشادية، والصندوق هو المرجع)';
+    return (U.cfg().STORE_NAME || '') + t('list.text.title') + '\n' + lines.join('\n') + '\n──────────\n' + t('list.text.total') + U.fmt(L.total()) + ' ' + cur + '\n' + t('list.text.note');
   };
 })();
