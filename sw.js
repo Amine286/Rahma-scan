@@ -1,5 +1,5 @@
 /* sw.js — يجعل التطبيق يعمل بلا إنترنت. غيّر VERSION بعد أي تعديل على الملفات. */
-var VERSION = 'sm-v16';
+var VERSION = 'sm-v18';
 var SHELL = ['./', 'index.html', 'admin.html', 'worker.html', 'manifest.json', 'css/app.css',
   'js/config.js', 'js/util.js', 'js/store.js', 'js/products.js', 'js/barcode.js', 'js/scanner.js', 'js/list.js', 'js/supa.js', 'js/promo.js', 'js/offers.js', 'js/bulk.js', 'js/stock.js', 'js/xlsx.js', 'js/admin4.js', 'js/lang.js', 'js/pwa.js', 'js/admin3.js', 'js/app.js', 'js/admin.js', 'js/admin2.js', 'js/worker.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon.png', 'icons/logo.png'];
