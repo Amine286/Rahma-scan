@@ -8,6 +8,8 @@
 <title>لوحة الأدمن — أسواق رحمة</title>
 <link rel="icon" href="icons/favicon.png">
 <link rel="stylesheet" href="css/app.css">
+<script>window.SM_LANG_LOCK = 'ar';</script>
+<script src="js/lang.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -46,7 +48,7 @@
       <p class="sub">أدخل بياناتك للمتابعة</p>
       <form id="loginForm" autocomplete="on">
         <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required dir="ltr"></div>
-        <div class="field"><label for="pass">كلمة المرور</label><div class="pwd"><input id="pass" type="password" autocomplete="current-password" required dir="ltr"><button type="button" id="pwToggle">إظهار</button></div></div>
+        <div class="field"><label for="pass">كلمة المرور</label><div class="pwd"><input id="pass" type="password" autocomplete="current-password" required dir="ltr"><button type="button" class="eye" id="pwToggle" aria-label="إظهار كلمة المرور" aria-pressed="false"><svg viewBox="0 0 24 24" class="ic e-on"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg viewBox="0 0 24 24" class="ic e-off"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6A17 17 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4-.8M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
         <p id="loginErr" class="errp" hidden></p>
         <button class="btn dg block" type="submit" id="loginBtn">دخول</button>
       </form>
@@ -64,6 +66,10 @@
       <button type="button" data-tab="offers"><svg class="ic"><use href="#i-tag"/></svg>العروض</button>
       <button type="button" data-tab="bulk"><svg class="ic"><use href="#i-tag"/></svg>البقوليات والأقسام</button>
       <button type="button" data-tab="products"><svg class="ic"><use href="#i-box"/></svg>المنتجات</button>
+      <button type="button" data-tab="stock"><svg class="ic"><use href="#i-box"/></svg>غير متوفر<span class="bdg" id="stBadge" hidden>0</span></button>
+      <button type="button" data-tab="unknown"><svg class="ic"><use href="#i-tag"/></svg>منتجات غير مدمجة<span class="bdg" id="unBadge" hidden>0</span></button>
+      <button type="button" data-tab="import"><svg class="ic"><use href="#i-box"/></svg>استيراد أسعار</button>
+      <button type="button" data-tab="reports"><svg class="ic"><use href="#i-dash"/></svg>التقارير والنسخ</button>
       <button type="button" data-tab="audit"><svg class="ic"><use href="#i-log"/></svg>السجل</button>
       <button type="button" data-tab="complaints"><svg class="ic"><use href="#i-msg"/></svg>الشكاوى<span class="bdg" id="cmpBadge" hidden>0</span></button>
       <button type="button" data-tab="workers"><svg class="ic"><use href="#i-users"/></svg>العمال<span class="bdg" id="wBadge" hidden>0</span></button>
@@ -120,6 +126,7 @@
       <div class="card">
         <div class="admin-head"><h2>البقوليات والأقسام</h2><button class="btn" id="bAdd" type="button"><svg class="ic"><use href="#i-plus"/></svg>إضافة منتج</button></div>
         <p class="hint" style="margin:0 0 8px">منتجات بلا باركود (بقوليات، مخبوزات...). الزبون يرى الاسم والصورة والسعر فقط. إذا أدخلت «كود الميزان» فالنظام يقرأ ملصقات الميزان لهذا المنتج.</p>
+        <div class="chips" id="bChips" style="margin:6px 0 10px" hidden></div>
         <input class="srch" id="bSearch" placeholder="ابحث في هذه المنتجات…" aria-label="بحث">
       </div>
       <div id="bMsg" class="empty" hidden>لا توجد منتجات بعد.</div>
@@ -134,6 +141,80 @@
         <div id="pResults"></div>
       </div>
       <div class="card" style="margin-top:14px"><h2>التعديلات والإضافات (<span id="ovCount">0</span>)</h2><div id="ovList"></div></div>
+    </div>
+
+    <div id="tab-stock" hidden>
+      <div class="card">
+        <h2>منتجات نفدت من المحل</h2>
+        <p class="hint" style="margin:0 0 10px">يعلّمها العامل «غير متوفر»، ويرى الزبون ذلك. هذه قائمة ما يجب إعادة طلبه. بعد وصوله اضغط «متوفر».</p>
+        <div id="stList"></div>
+      </div>
+    </div>
+
+    <div id="tab-unknown" hidden>
+      <div class="card">
+        <h2>منتجات غير مدمجة</h2>
+        <p class="hint" style="margin:0 0 10px">باركودات مسحها زبائن ولم نجدها في القاعدة، الأكثر طلباً أولاً. اضغط «إضافة» لتضيف المنتج، أو «تجاهل» إن لم يكن يهمك.</p>
+        <div id="unList"></div>
+      </div>
+    </div>
+
+    <div id="tab-import" hidden>
+      <div class="card">
+        <h2>استيراد أسعار من Excel أو CSV</h2>
+        <p class="hint" style="margin:0 0 10px">ملف فيه عمودان: <b>الباركود</b> و<b>السعر</b>، وعمود ثالث اختياري <b>الاسم</b> لإضافة منتجات جديدة (باركود غير موجود + اسم = يُضاف مباشرة؛ بلا اسم يذهب إلى «منتجات غير مدمجة»). تظهر معاينة بما سيتغير قبل أي تطبيق.</p>
+        <div class="btns" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="btn line" id="imTpl" type="button"><svg class="ic"><use href="#i-log"/></svg>تنزيل القالب</button>
+          <button class="btn line" id="imAll" type="button"><svg class="ic"><use href="#i-down"/></svg>تنزيل كل المنتجات الحالية</button>
+          <label class="btn" style="cursor:pointer"><svg class="ic"><use href="#i-up"/></svg>اختيار ملف<input id="imFile" type="file" accept=".xlsx,.csv,.txt,text/csv" hidden></label>
+        </div>
+        <p class="hint" id="imInfo" style="margin:0 0 10px"></p>
+        <div id="imPrev"></div>
+        <button class="btn dg" id="imApply" type="button" hidden style="margin-top:12px">تطبيق</button>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h2>استيراد البقوليات والأقسام (منتجات بلا باركود)</h2>
+        <p class="hint" style="margin:0 0 10px">أعمدة الملف: <b>الاسم · القسم · الوحدة (كغ/قطعة) · السعر · الكود</b>. الاسم والسعر إجباريان؛ السطر بلا سعر يُتجاهل. المنتج الموجود (بنفس الكود أو الاسم والقسم) يُحدَّث سعره، والجديد يُضاف. نزّل المنتجات الحالية بنفس الشكل لتعدّلها وتعيد استيرادها. الصور تُضاف لاحقاً من تبويب «البقوليات والأقسام».</p>
+        <div class="btns" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="btn line" id="imbExport" type="button"><svg class="ic"><use href="#i-down"/></svg>تنزيل الحالي (قالب)</button>
+          <label class="btn" style="cursor:pointer"><svg class="ic"><use href="#i-up"/></svg>اختيار ملف<input id="imbFile" type="file" accept=".xlsx,.csv,.txt,text/csv" hidden></label>
+        </div>
+        <p class="hint" id="imbInfo" style="margin:0 0 10px"></p>
+        <div id="imbPrev"></div>
+        <button class="btn dg" id="imbApply" type="button" hidden style="margin-top:12px">تطبيق</button>
+      </div>
+    </div>
+
+    <div id="tab-reports" hidden>
+      <div class="stats">
+        <div class="stat"><div><b id="rpToday">—</b><span>مسح اليوم</span></div></div>
+        <div class="stat"><div><b id="rpTodaySearch">—</b><span>فتح من البحث اليوم</span></div></div>
+        <div class="stat"><div><b id="rpWeekScans">—</b><span>فتح بطاقات (7 أيام)</span></div></div>
+        <div class="stat"><div><b id="rpWeekTot">—</b><span>تغييرات الأسعار (7 أيام)</span></div></div>
+      </div>
+      <div class="card" id="rpScanBox">
+        <h2>نشاط الزبائن آخر 7 أيام</h2>
+        <p class="hint" style="margin:0 0 8px">عدّاد فقط: لا يُخزَّن أي شيء عن الزبون.</p>
+        <div id="rpBars"></div>
+        <div class="grid2" style="margin-top:12px">
+          <div><h3 style="margin:0 0 6px">الأكثر مسحاً</h3><div id="rpTopScan"></div></div>
+          <div><h3 style="margin:0 0 6px">الأكثر بحثاً</h3><div id="rpTopSearch"></div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h2>تقرير الأسبوع: من غيّر ماذا</h2>
+        <div class="grid2">
+          <div><h3 style="margin:0 0 6px">حسب العامل</h3><div id="rpWorkers"></div></div>
+          <div><h3 style="margin:0 0 6px">أكثر المنتجات تغيّراً</h3><div id="rpChanged"></div></div>
+        </div>
+        <button class="btn line sm" id="rpRefresh" type="button" style="margin-top:10px">تحديث</button>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h2>نسخة احتياطية</h2>
+        <p class="hint" style="margin:0 0 10px">ملف Excel واحد: تعديلات المنتجات، السجل، البقوليات، غير المتوفر، وغير المدمجة. احتفظ به في مكان آمن.</p>
+        <button class="btn dg" id="bkBtn" type="button"><svg class="ic"><use href="#i-down"/></svg>تنزيل نسخة احتياطية (Excel)</button>
+        <p class="hint" id="bkLast" style="margin:8px 0 0"></p>
+      </div>
     </div>
 
     <div id="tab-audit" hidden>
@@ -297,6 +378,9 @@
 <script src="js/promo.js"></script>
 <script src="js/offers.js"></script>
 <script src="js/bulk.js"></script>
+<script src="js/stock.js"></script>
+<script src="js/xlsx.js"></script>
+<script src="js/admin4.js"></script>
 <script src="js/admin3.js"></script>
 <script src="js/admin2.js"></script>
 <script src="js/admin.js"></script>

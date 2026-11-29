@@ -9,9 +9,12 @@
 <link rel="icon" href="icons/favicon.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/app.css">
+<script src="js/lang.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M18 8v8"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
@@ -36,10 +39,11 @@
 
 <header class="top">
   <div class="brand"><img src="icons/logo.png" alt="أسواق رحمة" width="150" height="115"><span id="storeName" hidden>أسواق رحمة</span></div>
-  <nav class="topnav" aria-label="التنقل">
-    <a href="#/home" data-r="home">الرئيسية</a><a href="#/search" data-r="search">بحث</a><a href="#/scan" data-r="scan">مسح</a><a href="#/list" data-r="list">قائمتي</a>
+  <nav class="topnav" data-i18n-aria="nav.aria" aria-label="التنقل">
+    <a href="#/home" data-r="home" data-i18n="nav.home">الرئيسية</a><a href="#/search" data-r="search" data-i18n="nav.search">بحث</a><a href="#/scan" data-r="scan" data-i18n="nav.scan">مسح</a><a href="#/list" data-r="list" data-i18n="nav.list">قائمتي</a>
   </nav>
-  <span class="net" id="net"><span class="row1"><i></i><b id="netTxt">متصل</b></span><small id="netLast"></small></span>
+  <span class="hbtns"><button class="hbtn" id="themeBtn" type="button" data-i18n-aria="theme.toggle" aria-label="الوضع الداكن"><svg class="ic moon"><use href="#i-moon"/></svg><svg class="ic sun"><use href="#i-sun"/></svg></button><button class="hbtn" id="langBtn" type="button" data-i18n="lang.switch" data-i18n-aria="lang.switch.aria">EN</button></span>
+  <span class="net" id="net"><span class="row1"><i></i><b id="netTxt" data-i18n="net.on">متصل</b></span><small id="netLast"></small></span>
 </header>
 
 <main class="wrap">
@@ -49,37 +53,38 @@
     <div class="home-grid">
       <button class="scan-card" id="goScan" type="button">
         <span class="big"><svg class="ic"><use href="#i-scan"/></svg></span>
-        <span><b>مسح الباركود</b><small>وجّه الكاميرا نحو المنتج ويظهر سعره فوراً</small></span>
-        <span class="go">ابدأ المسح</span>
+        <span><b data-i18n="home.scan.title">مسح الباركود</b><small data-i18n="home.scan.sub">وجّه الكاميرا نحو المنتج ويظهر سعره فوراً</small></span>
+        <span class="go" data-i18n="home.scan.go">ابدأ المسح</span>
       </button>
       <div class="finder">
-        <h3>أو ابحث عن منتج <small class="muted" id="homeCount"></small></h3>
+        <h3><span data-i18n="home.find">أو ابحث عن منتج </span><small class="muted" id="homeCount"></small></h3>
         <form class="search" id="homeSearch" autocomplete="off">
-          <input id="homeQ" type="search" placeholder="ابحث عن منتج بالاسم..." enterkeyhint="search" aria-label="بحث">
+          <input id="homeQ" type="search" data-i18n-ph="home.q.ph" placeholder="ابحث عن منتج بالاسم..." enterkeyhint="search" data-i18n-aria="home.aria.q" aria-label="بحث">
           <svg class="ic"><use href="#i-search"/></svg>
         </form>
         <form class="manual" id="homeCodeForm" autocomplete="off">
-          <input id="homeCode" inputmode="numeric" pattern="[0-9]*" placeholder="أو اكتب رقم الباركود" aria-label="رقم الباركود">
-          <button class="btn dg" type="submit">بحث</button>
+          <input id="homeCode" inputmode="numeric" pattern="[0-9]*" data-i18n-ph="home.code.ph" placeholder="أو اكتب رقم الباركود" data-i18n-aria="scan.aria.code" aria-label="رقم الباركود">
+          <button class="btn dg" type="submit" data-i18n="common.search">بحث</button>
         </form>
       </div>
     </div>
+    <div class="chips" id="secBar" hidden></div>
     <div id="offersSec" hidden>
-      <div class="sec-title"><h2>عروض خاصة</h2></div>
+      <div id="offersTitle"></div>
       <div class="pgrid" id="offers"></div>
     </div>
     <div id="bulkSec" hidden><div id="bulk"></div></div>
-    <p class="notice" id="notice">الأسعار إرشادية، والصندوق هو المرجع.</p>
+    <p class="notice" id="notice" data-i18n="home.notice">الأسعار إرشادية، والصندوق هو المرجع.</p>
     <div class="foot">
-      <div class="dev" id="devBox">تطوير: <b id="devName"></b> <a id="devPhone" dir="ltr" href="#"></a></div>
-      <button class="btn line sm" id="cmpOpen" type="button"><svg class="ic"><use href="#i-msg"/></svg>تقديم شكوى</button>
+      <button class="btn line sm" id="cmpOpen" type="button"><svg class="ic"><use href="#i-msg"/></svg><span data-i18n="cmp.open">تقديم شكوى عن السوق</span></button>
+      <div class="dev" id="devBox"><span data-i18n="home.dev">تطوير: </span><b id="devName"></b> <a id="devPhone" dir="ltr" href="#"></a></div>
     </div>
   </section>
 
   <!-- البحث -->
   <section class="view" id="v-search">
     <form class="search" id="searchForm" autocomplete="off">
-      <input id="searchQ" type="search" placeholder="اكتب اسم المنتج..." enterkeyhint="search" aria-label="بحث">
+      <input id="searchQ" type="search" data-i18n-ph="search.ph" placeholder="اكتب اسم المنتج..." enterkeyhint="search" aria-label="بحث">
       <svg class="ic"><use href="#i-search"/></svg>
     </form>
     <p class="muted" id="searchInfo" style="margin:10px 4px 0"></p>
@@ -93,40 +98,40 @@
 </main>
 
 <!-- الماسح -->
-<section class="scan-view" id="v-scan" aria-label="مسح الباركود">
+<section class="scan-view" id="v-scan" data-i18n-aria="scan.aria.view" aria-label="مسح الباركود">
   <div class="scan-stage">
     <video id="video" playsinline muted></video>
     <div class="scan-frame" aria-hidden="true"></div>
     <div class="scan-bar">
-      <button class="icon-btn" id="scanClose" type="button" aria-label="إغلاق"><svg class="ic"><use href="#i-close"/></svg></button>
-      <button class="icon-btn" id="scanTorch" type="button" aria-label="الفلاش" hidden><svg class="ic"><use href="#i-torch"/></svg></button>
+      <button class="icon-btn" id="scanClose" type="button" data-i18n-aria="scan.aria.close" aria-label="إغلاق"><svg class="ic"><use href="#i-close"/></svg></button>
+      <button class="icon-btn" id="scanTorch" type="button" data-i18n-aria="scan.aria.torch" aria-label="الفلاش" hidden><svg class="ic"><use href="#i-torch"/></svg></button>
     </div>
-    <div class="scan-hint" id="scanHint">ضع الباركود داخل الإطار</div>
+    <div class="scan-hint" id="scanHint" data-i18n="scan.hint">ضع الباركود داخل الإطار</div>
     <div class="scan-count" id="scanCount" hidden></div>
     <div class="scan-msg" id="scanMsg" hidden></div>
   </div>
   <div class="scan-foot">
     <form id="manualForm" autocomplete="off">
-      <input id="manualCode" inputmode="numeric" pattern="[0-9]*" placeholder="أو اكتب أرقام الباركود" aria-label="رقم الباركود">
-      <button class="btn" type="submit">بحث</button>
+      <input id="manualCode" inputmode="numeric" pattern="[0-9]*" data-i18n-ph="scan.manual.ph" placeholder="أو اكتب أرقام الباركود" data-i18n-aria="scan.aria.code" aria-label="رقم الباركود">
+      <button class="btn" type="submit" data-i18n="common.search">بحث</button>
     </form>
   </div>
 </section>
 
-<button class="fab" id="fab" type="button" hidden><svg class="ic"><use href="#i-cart"/></svg><span><small>قائمة مشترياتي</small><span id="fabTot">0 دج</span></span><b class="cn" id="fabCnt">0</b></button>
+<button class="fab" id="fab" type="button" hidden><svg class="ic"><use href="#i-cart"/></svg><span><small data-i18n="list.fab">قائمة مشترياتي</small><span id="fabTot">0 دج</span></span><b class="cn" id="fabCnt">0</b></button>
 
-<nav class="tabs" aria-label="التنقل">
-  <a href="#/home" data-r="home"><svg class="ic"><use href="#i-home"/></svg><span>الرئيسية</span></a>
-  <a href="#/search" data-r="search"><svg class="ic"><use href="#i-search"/></svg><span>بحث</span></a>
-  <a href="#/scan" data-r="scan" class="scanTab"><svg class="ic"><use href="#i-scan"/></svg><span>مسح</span></a>
-  <a href="#/list" data-r="list"><svg class="ic"><use href="#i-cart"/></svg><span>قائمتي</span><b class="cnt" id="tabCnt" hidden>0</b></a>
+<nav class="tabs" data-i18n-aria="nav.aria" aria-label="التنقل">
+  <a href="#/home" data-r="home"><svg class="ic"><use href="#i-home"/></svg><span data-i18n="nav.home">الرئيسية</span></a>
+  <a href="#/search" data-r="search"><svg class="ic"><use href="#i-search"/></svg><span data-i18n="nav.search">بحث</span></a>
+  <a href="#/scan" data-r="scan" class="scanTab"><svg class="ic"><use href="#i-scan"/></svg><span data-i18n="nav.scan">مسح</span></a>
+  <a href="#/list" data-r="list"><svg class="ic"><use href="#i-cart"/></svg><span data-i18n="nav.list">قائمتي</span><b class="cnt" id="tabCnt" hidden>0</b></a>
 </nav>
 
 <button class="fab" id="fab" type="button" hidden><svg class="ic"><use href="#i-cart"/></svg><span>قائمتي</span><span class="n" id="fabCnt">0</span><small id="fabTot"></small></button>
 
 <div class="sheet-wrap" id="sheetWrap"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" hidden></div>
-<div id="loading" style="position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-weight:700;color:var(--dg)"><img src="icons/logo.png" width="200" alt=""><span id="loadTxt">جاري تحميل الأسعار…</span></div>
+<div id="loading" style="position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-weight:700;color:var(--dg)"><img src="icons/logo.png" width="200" alt=""><span id="loadTxt" data-i18n="common.loading">جاري تحميل الأسعار…</span></div>
 
 <script src="js/config.js"></script>
 <script src="js/util.js"></script>
@@ -139,6 +144,8 @@
 <script src="js/promo.js"></script>
 <script src="js/offers.js"></script>
 <script src="js/bulk.js"></script>
+<script src="js/stock.js"></script>
+<script src="js/pwa.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

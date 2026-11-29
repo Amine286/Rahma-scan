@@ -8,6 +8,8 @@
 <title>بوابة العمال — أسواق رحمة</title>
 <link rel="icon" href="icons/favicon.png">
 <link rel="stylesheet" href="css/app.css">
+<script>window.SM_LANG_LOCK = 'ar';</script>
+<script src="js/lang.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -38,7 +40,7 @@
       <p class="sub">سجّل دخولك لإدارة المنتجات</p>
       <form id="loginForm" autocomplete="on">
         <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required dir="ltr"></div>
-        <div class="field"><label for="pass">كلمة المرور</label><div class="pwd"><input id="pass" type="password" autocomplete="current-password" required dir="ltr"><button type="button" id="pwToggle">إظهار</button></div></div>
+        <div class="field"><label for="pass">كلمة المرور</label><div class="pwd"><input id="pass" type="password" autocomplete="current-password" required dir="ltr"><button type="button" class="eye" id="pwToggle" aria-label="إظهار كلمة المرور" aria-pressed="false"><svg viewBox="0 0 24 24" class="ic e-on"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg viewBox="0 0 24 24" class="ic e-off"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6A17 17 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4-.8M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
         <p id="loginErr" class="errp" hidden></p>
         <button class="btn dg block" type="submit" id="loginBtn">دخول</button>
       </form>
@@ -52,7 +54,7 @@
         <div class="field"><label for="rLast">اللقب</label><input id="rLast" maxlength="60" autocomplete="family-name"></div>
         <div class="field"><label for="rEmail">البريد الإلكتروني</label><input id="rEmail" type="email" dir="ltr" autocomplete="email"></div>
         <div class="field"><label for="rPhone">رقم الهاتف</label><input id="rPhone" inputmode="tel" dir="ltr" autocomplete="tel"></div>
-        <div class="field"><label for="rPass">كلمة المرور (8 أحرف على الأقل)</label><input id="rPass" type="password" dir="ltr" autocomplete="new-password"></div>
+        <div class="field"><label for="rPass">كلمة المرور (8 أحرف على الأقل)</label><div class="pwd"><input id="rPass" type="password" dir="ltr" autocomplete="new-password"><button type="button" class="eye" id="rEye" aria-label="إظهار كلمة المرور" aria-pressed="false"><svg viewBox="0 0 24 24" class="ic e-on"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg viewBox="0 0 24 24" class="ic e-off"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6A17 17 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4-.8M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
         <p id="regErr" class="errp" hidden></p>
         <button class="btn dg block" type="submit" id="regBtn">إرسال الطلب</button>
         <button class="btn line block" type="button" id="regBack" style="margin-top:8px">رجوع لتسجيل الدخول</button>
@@ -89,7 +91,7 @@
     <div class="content">
 
       <div class="wpage on" id="wp-home">
-        <div class="card" style="margin-bottom:14px;background:linear-gradient(135deg,var(--dg),var(--g));color:#fff"><h2 style="color:#fff;margin:0">مرحباً <span id="hiName"></span> </h2><p style="margin:4px 0 0;opacity:.92">ابدأ بمسح باركود منتج لتعديل سعره أو إضافته.</p></div>
+        <div class="card" style="margin-bottom:14px;background:linear-gradient(135deg,var(--dg),var(--g));color:#fff"><h2 style="color:#fff;margin:0">مرحباً <span id="hiName"></span></h2><p style="margin:4px 0 0;opacity:.92">ابدأ بمسح باركود منتج لتعديل سعره أو إضافته.</p></div>
         <div class="stats">
           <div class="stat"><span class="ico"><svg class="ic"><use href="#i-log"/></svg></span><div><b id="sToday">0</b><span>عمليات اليوم</span></div></div>
           <div class="stat"><span class="ico"><svg class="ic"><use href="#i-plus"/></svg></span><div><b id="sNew">0</b><span>منتجات أضفتها</span></div></div>
@@ -123,6 +125,7 @@
           <p id="pState" style="margin:0 0 10px;font-weight:800"></p>
           <div class="field"><label for="pName">اسم المنتج *</label><input id="pName" maxlength="160" required></div>
           <div class="field"><label for="pPrice">سعر البيع (دج) *</label><input id="pPrice" inputmode="decimal" dir="ltr" required></div>
+          <button class="btn line block" id="pStock" type="button" hidden style="margin-bottom:10px"></button>
           <p id="pPromo" class="hint" hidden style="margin:0 0 10px;background:#fef2f2;color:#b91c1c;border-radius:10px;padding:8px 10px"></p>
           <p id="pErr" class="errp" hidden></p>
           <div style="display:flex;gap:10px">
@@ -171,6 +174,7 @@
 <script src="js/supa.js"></script>
 <script src="js/offers.js"></script>
 <script src="js/bulk.js"></script>
+<script src="js/stock.js"></script>
 <script src="js/products.js"></script>
 <script src="js/barcode.js"></script>
 <script src="js/scanner.js"></script>
