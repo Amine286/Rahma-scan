@@ -222,36 +222,35 @@
       $('notice').textContent = (P.updated ? tx('home.updated', P.updated) : '') + tx('home.notice');
     }
   }
-  var offList = [], bulkList = [], secSel = 'all', PREVIEW = 6;
-  function secTitle(name, key, n, shown) {
-    return '<div class="sec-title"><h2>' + esc(name) + '</h2>' + (secSel === 'all' && n > shown ? '<button class="more" type="button" data-s="' + esc(key) + '">' + tx('home.showall', n) + '</button>' : '') + '</div>';
+  var offList = [], bulkList = [], openSecs = {};   // كل الأقسام (العروض وغيرها) مطوية حتى يضغط عليها الزبون
+  // قسم قابل للطي: عنوان (اسم القسم + العدد + سهم) ثم المنتجات داخله
+  function accHtml(key, name, n, bodyHtml) {
+    var on = !!openSecs[key];
+    return '<section class="acc' + (on ? ' on' : '') + '" data-k="' + esc(key) + '"><button class="acc-h" type="button" data-acc="' + esc(key) + '" aria-expanded="' + on + '">' +
+      '<span class="t">' + esc(name) + '</span><span class="n">' + n + '</span><svg class="ic chev"><use href="#i-chev"/></svg></button>' +
+      '<div class="acc-b"' + (on ? '' : ' hidden') + '><div class="pgrid">' + bodyHtml + '</div></div></section>';
   }
-  // الأقسام: عروض خاصة + كل قسم بقوليات/مخبوزات… مع شريط اختصارات أعلاها
   function renderSections() {
-    var groups = B.groups(bulkList), keys = [];
-    if (offList.length) keys.push({ k: 'offers', n: tx('home.offers'), c: offList.length });
-    groups.forEach(function (g) { keys.push({ k: 'g:' + g.name, n: g.name, c: g.items.length }); });
-    if (secSel !== 'all' && !keys.some(function (x) { return x.k === secSel; })) secSel = 'all';
-    var bar = $('secBar');
-    bar.hidden = keys.length < 2;
-    bar.innerHTML = keys.length < 2 ? '' : [{ k: 'all', n: tx('home.all'), c: 0 }].concat(keys).map(function (x) {
-      return '<button type="button" class="chip' + (secSel === x.k ? ' on' : '') + '" data-s="' + esc(x.k) + '">' + esc(x.n) + (x.c ? ' <small>' + x.c + '</small>' : '') + '</button>';
-    }).join('');
-    var showO = secSel === 'all' || secSel === 'offers', cut = secSel === 'all' ? PREVIEW : 1e9;
-    $('offersSec').hidden = !offList.length || !showO;
-    $('offers').innerHTML = offList.map(function (p, i) { return i < cut ? O.cardHtml(p, i) : ''; }).join('');
-    $('offersTitle').innerHTML = secTitle(tx('home.offers'), 'offers', offList.length, cut);
+    var groups = B.groups(bulkList);
+    $('secBar').hidden = true; $('secBar').innerHTML = '';
+    $('offersSec').hidden = !offList.length;
+    $('offersTitle').innerHTML = '';
+    $('offers').className = '';
+    $('offers').innerHTML = offList.length ? accHtml('offers', tx('home.offers'), offList.length, offList.map(function (p, i) { return O.cardHtml(p, i); }).join('')) : '';
     $('bulkSec').hidden = !bulkList.length;
     $('bulk').innerHTML = groups.map(function (g) {
-      if (secSel !== 'all' && secSel !== 'g:' + g.name) return '';
-      return secTitle(g.name, 'g:' + g.name, g.items.length, cut) + '<div class="pgrid">' + g.items.map(function (x, j) { return j < cut ? B.cardHtml(x.it, x.i) : ''; }).join('') + '</div>';
+      return accHtml('g:' + g.name, g.name, g.items.length, g.items.map(function (x) { return B.cardHtml(x.it, x.i); }).join(''));
     }).join('');
     U.qa('#offers img, #bulk img').forEach(function (im) { im.addEventListener('error', function () { im.remove(); }); });
   }
-  function pickSection(k) {
-    secSel = k; renderSections();
-    var t = k === 'all' ? $('secBar') : (k === 'offers' ? $('offersSec') : $('bulkSec'));
-    if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  function toggleSection(k) {
+    openSecs[k] = !openSecs[k];
+    U.qa('#v-home .acc').forEach(function (a) {
+      if (a.getAttribute('data-k') !== k) return;
+      var on = !!openSecs[k]; a.classList.toggle('on', on);
+      a.querySelector('.acc-h').setAttribute('aria-expanded', on); a.querySelector('.acc-b').hidden = !on;
+      if (on && a.scrollIntoView) setTimeout(function () { a.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60);
+    });
   }
   function renderOffers(list) { offList = list || []; renderSections(); }
   function loadOffers() { O.fetch().then(function (r) { renderOffers(r.list); }); }
@@ -288,7 +287,7 @@
     $('fab').addEventListener('click', function () { go('list'); });
     $('cmpOpen').addEventListener('click', openComplaint);
     $('v-home').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-s]'); if (b) pickSection(b.getAttribute('data-s'));
+      var b = e.target.closest('[data-acc]'); if (b) toggleSection(b.getAttribute('data-acc'));
     });
     $('offers').addEventListener('click', function (e) {
       var b = e.target.closest('[data-o]'); if (!b) return;
