@@ -178,7 +178,7 @@
     $('bList').innerHTML = order.map(function (c) {
       return '<div class="sec-title" style="margin-top:18px"><h2>' + esc(c) + ' <small class="muted">(' + groups[c].length + ')</small></h2></div><div class="blist" style="margin-top:0">' + groups[c].map(function (x) {
         var it = x.it, u = BK.imageUrl(it);
-        return '<div class="brow" data-i="' + x.i + '">' + (u ? '<img class="th sq" crossorigin="anonymous" src="' + esc(u) + '" alt="">' : '<div class="th sq"></div>') +
+        return '<div class="brow' + (u ? '' : ' noimg') + '" data-i="' + x.i + '">' + (u ? '<img class="th sq" crossorigin="anonymous" src="' + esc(u) + '" alt="">' : '') +
           '<div class="inf"><b>' + esc(it.name) + (it.active ? '' : '<span class="tag off">مخفي</span>') + '</b>' +
           '<small><b style="display:inline;color:var(--dg)">' + esc(U.fmt(it.price)) + ' دج</b> / ' + (it.unit === 'piece' ? 'قطعة' : 'كغ') + '</small>' +
           (it.code != null ? '<small dir="ltr" style="text-align:right">كود الميزان: ' + esc(('00000' + it.code).slice(-5)) + '</small>' : '') + '</div>' +
