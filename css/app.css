@@ -440,3 +440,11 @@ html[data-theme="dark"] .hbtn .moon { display: none; } html[data-theme="dark"] .
 .acc.on .acc-h .chev { transform: rotate(180deg); }
 .acc-b { padding: 0 12px 14px; }
 .acc-b[hidden] { display: none; }
+
+/* منتج بلا صورة: صف مضغوط يأخذ عرض الشبكة كاملاً */
+.pgrid .prow { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; border: 0; background: var(--bg, #f3f5f7); color: var(--tx); font: inherit; padding: 13px 16px; border-radius: 14px; text-align: start; cursor: pointer; }
+.pgrid .prow:active { background: var(--soft); }
+.pgrid .prow .nm { font-weight: 700; font-size: 15px; unicode-bidi: plaintext; flex: 1; min-width: 0; }
+.pgrid .prow .pr { color: var(--dg); font-size: 16px; white-space: nowrap; }
+.pgrid .prow .pr small { font-weight: 700; opacity: .75; }
+html[data-theme="dark"] .pgrid .prow { background: #1d2a22; }
