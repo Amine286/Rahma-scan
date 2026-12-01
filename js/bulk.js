@@ -44,6 +44,8 @@
   };
   B.cardHtml = function (it, i) {
     var u = B.imageUrl(it), cu = esc(SM.cur());
+    // بلا صورة: صف مضغوط (الاسم + السعر) بدل بطاقة كبيرة فارغة
+    if (!u) return '<button class="prow" type="button" data-b="' + i + '"><span class="nm" dir="auto">' + esc(it.name) + '</span><b class="pr">' + esc(U.fmt(it.price)) + ' <small>' + cu + ' / ' + B.unitName(it) + '</small></b></button>';
     return '<button class="pcard" type="button" data-b="' + i + '"><div class="im">' + (u ? '<img src="' + esc(u) + '" alt="" loading="lazy" crossorigin="anonymous">' : '<svg class="ic"><use href="#i-cart"/></svg>') + '</div>' +
       '<div class="bd"><div class="nm" dir="auto">' + esc(it.name) + '</div><div class="pr"><b style="color:var(--dg)">' + esc(U.fmt(it.price)) + ' <small>' + cu + ' / ' + B.unitName(it) + '</small></b></div></div></button>';
   };
