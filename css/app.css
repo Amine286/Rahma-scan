@@ -448,3 +448,15 @@ html[data-theme="dark"] .hbtn .moon { display: none; } html[data-theme="dark"] .
 .pgrid .prow .pr { color: var(--dg); font-size: 16px; white-space: nowrap; }
 .pgrid .prow .pr small { font-weight: 700; opacity: .75; }
 html[data-theme="dark"] .pgrid .prow { background: #1d2a22; }
+
+/* قائمة البقوليات/اللحوم في الأدمن: صف مضغوط، وبلا مربع أخضر فارغ للمنتج بلا صورة */
+.brow.noimg { grid-template-columns: 1fr auto; padding: 8px 12px; gap: 8px; }
+.brow.noimg .inf b { font-size: 15px; }
+.brow.noimg .btns { flex-wrap: nowrap; gap: 6px; }
+.brow.noimg .btns .btn { min-height: 34px; padding: 4px 11px; font-size: 13px; }
+@media (max-width: 640px) {
+  .brow.noimg .btns { grid-column: auto; justify-content: flex-end; }
+  .brow .th.sq { width: 64px; }
+  .brow:not(.noimg) { grid-template-columns: 64px 1fr; }
+  .blist { gap: 8px; }
+}
