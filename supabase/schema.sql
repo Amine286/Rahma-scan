@@ -520,3 +520,46 @@ begin
 end $$;
 revoke all on function public.report_scan(text, text) from public;
 grant execute on function public.report_scan(text, text) to anon, authenticated;
+
+-- ============================================================
+-- 3ز) باركودات فرعية: منتج واحد (سعر واحد) وله باركودات كثيرة (نكهات/أحجام)
+--     عند مسح باركود فرعي يعرض التطبيق المنتج الرئيسي بسعره
+--     ربط العامل يبقى «pending» حتى يوافق عليه الأدمن؛ الزبون لا يرى إلا المقبول
+-- ============================================================
+create table if not exists public.barcode_alias (
+  alias text primary key check (alias ~ '^[0-9]{6,14}$'),
+  main  text not null check (main ~ '^[0-9]{6,14}$' and main <> alias),
+  status text not null default 'approved' check (status in ('approved','pending')),
+  added_by_name text default public.actor_name(),
+  created_at timestamptz not null default now()
+);
+alter table public.barcode_alias add column if not exists status text not null default 'approved';
+alter table public.barcode_alias add column if not exists added_by_name text default public.actor_name();
+alter table public.barcode_alias enable row level security;
+revoke select on public.barcode_alias from anon;
+grant select (alias, main, status, created_at) on public.barcode_alias to anon;
+grant select, insert, update, delete on public.barcode_alias to authenticated;
+drop policy if exists "alias public read" on public.barcode_alias;
+create policy "alias public read" on public.barcode_alias for select to anon using (status = 'approved');
+drop policy if exists "alias staff read" on public.barcode_alias;
+create policy "alias staff read" on public.barcode_alias for select to authenticated
+  using (status = 'approved' or public.is_admin() or public.is_worker());
+drop policy if exists "alias admin all" on public.barcode_alias;
+create policy "alias admin all" on public.barcode_alias for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "alias worker insert" on public.barcode_alias;
+create policy "alias worker insert" on public.barcode_alias for insert to authenticated
+  with check (public.is_worker() and status = 'pending');
+
+-- عند قبول ربط باركود فرعي يختفي من قائمة غير المدمجة
+create or replace function public.alias_clear()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.status = 'approved' then
+    delete from public.unknown_scans where barcode = new.alias;
+  end if;
+  return new;
+end $$;
+drop trigger if exists alias_clear on public.barcode_alias;
+create trigger alias_clear after insert or update on public.barcode_alias
+  for each row execute function public.alias_clear();
