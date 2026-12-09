@@ -1,9 +1,13 @@
-/* app.css — هوية أسواق رحمة: أخضر #0B6B3A / #16A34A، بنفسجي #7C3AED، برتقالي #F59A23، خلفية #F3F4F6 */
+/* app.css — التصميم. ألوان هوية السوق في الكتلة المعلَّمة بـ ✦✦✦ فقط (غيّرها لكل سوق). */
 :root {
-  --dg: #0B6B3A; --g: #16A34A; --pu: #7C3AED; --bg: #F3F4F6; --wh: #fff;
-  --side: #064E32; --side2: #087D3F; --or: #F59A23; --or-d: #d97f0a; --soft: #e8f5ee;
+  /* ✦✦✦ خاص بالسوق: ألوان الهوية (الحالي: أخضر وبرتقالي) ✦✦✦ */
+  --dg: #0B6B3A; --g: #16A34A; --side: #064E32; --side2: #087D3F; --soft: #e8f5ee;   /* اللون الرئيسي ودرجاته */
+  --or: #F59A23; --or-d: #d97f0a;                                                   /* لون الإبراز (الأزرار البرتقالية) */
+  --sh: 0 6px 20px rgba(11, 107, 58, .10);                                          /* ظل بلون الهوية (RGB للون الرئيسي) */
+  /* ✦✦✦ نهاية الخاص بالسوق ✦✦✦ */
+  --pu: #7C3AED; --bg: #F3F4F6; --wh: #fff;
   --tx: #14231b; --mu: #66756c; --ln: #e2e6e4; --red: #dc2626; --amber: #f59e0b;
-  --r: 18px; --r-sm: 12px; --sh: 0 6px 20px rgba(11, 107, 58, .10); --sh-sm: 0 2px 8px rgba(0, 0, 0, .07);
+  --r: 18px; --r-sm: 12px; --sh-sm: 0 2px 8px rgba(0, 0, 0, .07);
   --font: "Segoe UI", "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, system-ui, sans-serif;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -383,7 +387,9 @@ h2 { margin: 0 0 10px; font-size: 20px; color: var(--dg); }
 .oos-mini { font-style: normal; background: #fef2f2; color: #b91c1c; border-radius: 8px; padding: 1px 8px; font-size: 12px; font-weight: 800; }
 
 /* ===== الوضع الداكن (صفحة الزبون فقط — يُفعَّل بـ data-theme="dark" على <html>) ===== */
+/* ✦✦✦ خاص بالسوق: --dg و --soft في الوضع الداكن (درجة فاتحة/غامقة من لون الهوية) ✦✦✦ */
 html[data-theme="dark"] { color-scheme: dark; --bg: #0e1511; --wh: #17211b; --tx: #e6efe9; --mu: #9bb0a3; --ln: #2a3a31; --soft: #1b2d23; --dg: #4ade80; --sh: 0 6px 20px rgba(0, 0, 0, .35); --sh-sm: 0 2px 8px rgba(0, 0, 0, .35); }
+/* ✦✦✦ نهاية ✦✦✦ */
 html[data-theme="dark"] .top, html[data-theme="dark"] .tabs, html[data-theme="dark"] .sheet, html[data-theme="dark"] .modal,
 html[data-theme="dark"] .finder, html[data-theme="dark"] .foot, html[data-theme="dark"] .pcard, html[data-theme="dark"] .pitem,
 html[data-theme="dark"] .lrow, html[data-theme="dark"] .stepper { background: var(--wh); }
