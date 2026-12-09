@@ -113,7 +113,7 @@
     $('pErr').hidden = true; show('pForm', true);
     $(found ? 'pPrice' : 'pName').focus();
     var ab = $('pAlias'); if (ab) ab.hidden = !!found;
-    var qb = $('pQuick'); cur.best = null; if (qb) { var bs = found ? null : SM.alias.best(code); cur.best = bs; qb.hidden = !bs; if (bs) qb.textContent = 'ربط بـ «' + bs.n + '» (' + U.fmt(bs.p) + ' دج)'; }
+    var qb = $('pQuick'); cur.best = null; if (qb) { var bi = found ? null : SM.alias.bestInfo(code), bs = bi && bi.it; cur.best = bs; qb.hidden = !bs; if (bs) qb.textContent = 'ربط بـ «' + bs.n + '» (' + U.fmt(bs.p) + ' دج) · ' + bs.b + ' · تشابه ' + bi.sim; }
     if (found && P.aliasMain(code) && found.b.replace(/^0+/, '') !== code.replace(/^0+/, '')) $('pState').innerHTML = 'باركود فرعي مربوط بـ «' + esc(found.n) + '» — تعديل السعر يغيّر المنتج الرئيسي';
     var sb = $('pStock'); sb.hidden = !found;
     if (found) { sb.textContent = '…'; SM.stock.has(cur.code).then(function (o) { if (cur && cur.code === found.b) setStockBtn(o); }).catch(function () { sb.hidden = true; }); }

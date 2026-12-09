@@ -38,7 +38,8 @@
   // منتجات تشترك مع الباركود الأول في الأرقام الأولى (نفس الشركة المصنّعة غالباً)
   A.suggestFor = function (code) {
     if (!code || !P.ready) return [];
-    var min = code.length >= 12 ? 8 : 4, out = [];
+    if (code.length < 12) return [];
+    var min = 8, out = [];
     P.items.forEach(function (it) {
       if (!it.b || it.b === code) return;
       var n = plen(code, it.b); if (n >= min) out.push({ it: it, n: n, d: Math.abs(Number(it.b) - Number(code)) });
@@ -46,20 +47,22 @@
     out.sort(function (x, y) { return y.n - x.n || x.d - y.d; });
     return out.slice(0, 6).map(function (x) { return x.it; });
   };
-  // أقرب منتج واحد (بادئة مشتركة طويلة) لعرضه كزر ربط سريع
-  A.best = function (code) {
-    if (!code || !P.ready) return null;
-    var min = code.length >= 12 ? 10 : 5, best = null;
+  // أقرب منتج واحد (بادئة مشتركة طويلة) لعرضه كزر ربط سريع.
+  // فقط للباركودات الطويلة (12–14 رقماً): الأقصر (مثل EAN-8 أو رموز داخلية) لا تدل أرقامها الأولى على الشركة.
+  A.bestInfo = function (code) {
+    if (!code || !P.ready || code.length < 12 || code.length > 14) return null;
+    var min = code.length - 3, best = null;
     P.items.forEach(function (it) {
-      if (!it.b || it.b === code) return;
+      if (!it.b || it.b === code || it.b.length < 12) return;
       var n = plen(code, it.b); if (n < min) return;
       var d = Math.abs(Number(it.b) - Number(code));
       if (!best || n > best.n || (n === best.n && d < best.d)) best = { it: it, n: n, d: d };
     });
-    return best && best.it;
+    return best && { it: best.it, n: best.n, len: code.length, sim: best.n + '/' + code.length };
   };
+  A.best = function (code) { var r = A.bestInfo(code); return r && r.it; };
   function row(it) {
-    return '<button type="button" class="btn line" data-m="' + esc(it.b) + '" style="display:flex;width:100%;justify-content:space-between;gap:8px;margin-bottom:6px;text-align:start"><span dir="auto">' + esc(it.n) + '</span><b>' + esc(U.fmt(it.p)) + ' دج</b></button>';
+    return '<button type="button" class="btn line" data-m="' + esc(it.b) + '" style="display:flex;width:100%;justify-content:space-between;gap:8px;margin-bottom:6px;text-align:start"><span dir="auto">' + esc(it.n) + '<br><small dir="ltr" style="opacity:.7;font-weight:600">' + esc(it.b) + '</small></span><b>' + esc(U.fmt(it.p)) + ' دج</b></button>';
   }
   function lastMain() { try { var c = localStorage.getItem('sm_last_main'); return c ? P.byBarcode(c) : null; } catch (e) { return null; } }
   function suggest() {

@@ -261,12 +261,12 @@
   function loadUnknown() {
     S.rest('unknown_scans?select=*&status=eq.new&order=hits.desc,last_at.desc&limit=300', { auth: true }).then(function (r) {
       r = r || []; unCount = r.length; badge('unBadge', r.length + aliasRows.filter(function (a) { return a.status === 'pending'; }).length);
-      r.forEach(function (x) { x._best = SM.alias.best(x.barcode); });
+      r.forEach(function (x) { var bi = SM.alias.bestInfo(x.barcode); x._best = bi && bi.it; x._sim = bi && bi.sim; });
       unBest = r.filter(function (x) { return x._best; });
       renderGroups(r);
       $('unAll').hidden = !unBest.length; $('unAllBtn').textContent = 'ربط كل المقترحات (' + unBest.length + ')';
       $('unList').innerHTML = r.length ? r.map(function (x) {
-        return '<div class="arow" data-code="' + esc(x.barcode) + '" data-hint="' + esc(x.price_hint == null ? '' : x.price_hint) + '"><div><b dir="ltr" style="text-align:right">' + esc(x.barcode) + '</b><span class="tag wait">مُسح ' + esc(x.hits) + ' مرة</span></div><span>' + (x.price_hint != null ? esc(U.fmt(x.price_hint)) + ' دج' : '') + '</span><small>آخر مسح: ' + esc(dt(x.last_at)) + '</small><span></span><div class="btns"><button class="btn dg" data-a="add" type="button">إضافة</button><button class="btn line" data-a="link" type="button">ربط بمنتج</button>' + (x._best ? '<button class="btn dg" data-a="quick" data-m="' + esc(x._best.b) + '" type="button" dir="auto">ربط بـ «' + esc(x._best.n) + '» (' + esc(U.fmt(x._best.p)) + ' دج)</button>' : '') + '<button class="btn soft" data-a="ignore" type="button">تجاهل</button><button class="btn red" data-a="del" type="button">حذف</button></div></div>';
+        return '<div class="arow" data-code="' + esc(x.barcode) + '" data-hint="' + esc(x.price_hint == null ? '' : x.price_hint) + '"><div><b dir="ltr" style="text-align:right">' + esc(x.barcode) + '</b><span class="tag wait">مُسح ' + esc(x.hits) + ' مرة</span></div><span>' + (x.price_hint != null ? esc(U.fmt(x.price_hint)) + ' دج' : '') + '</span><small>آخر مسح: ' + esc(dt(x.last_at)) + '</small><span></span><div class="btns"><button class="btn dg" data-a="add" type="button">إضافة</button><button class="btn line" data-a="link" type="button">ربط بمنتج</button>' + (x._best ? '<button class="btn dg" data-a="quick" data-m="' + esc(x._best.b) + '" type="button" dir="auto">ربط بـ «' + esc(x._best.n) + '» (' + esc(U.fmt(x._best.p)) + ' دج) · ' + esc(x._best.b) + ' · تشابه ' + esc(x._sim) + '</button>' : '') + '<button class="btn soft" data-a="ignore" type="button">تجاهل</button><button class="btn red" data-a="del" type="button">حذف</button></div></div>';
       }).join('') : '<p class="empty">لا توجد باركودات غير مدمجة. ممتاز!</p>';
     }).catch(function (e) { U.toast(errMsg(e), true); });
   }
@@ -278,9 +278,9 @@
     rows.forEach(function (x) { var c = x.barcode, k = c.slice(0, c.length >= 12 ? 10 : 5); (by[k] = by[k] || []).push(c); });
     groups = Object.keys(by).map(function (k) { return by[k]; }).filter(function (g) { return g.length >= 2; });
     $('unGroups').innerHTML = groups.length ? '<h3 style="margin:0 0 8px">مجموعات متشابهة (' + groups.length + ')</h3>' + groups.map(function (g, i) {
-      var b = SM.alias.best(g[0]);
+      var bi = SM.alias.bestInfo(g[0]), b = bi && bi.it;
       return '<div class="arow" data-g="' + i + '"><div><b>' + g.length + ' باركودات متقاربة</b></div><span></span><small dir="ltr" style="word-break:break-all">' + esc(g.join(' · ')) + '</small><span></span><div class="btns">' +
-        (b ? '<button class="btn dg" data-ga="quick" data-m="' + esc(b.b) + '" type="button" dir="auto">ربط الكل بـ «' + esc(b.n) + '» (' + esc(U.fmt(b.p)) + ' دج)</button>' : '') +
+        (b ? '<button class="btn dg" data-ga="quick" data-m="' + esc(b.b) + '" type="button" dir="auto">ربط الكل بـ «' + esc(b.n) + '» (' + esc(U.fmt(b.p)) + ' دج) · ' + esc(b.b) + ' · تشابه ' + esc(bi.sim) + '</button>' : '') +
         '<button class="btn line" data-ga="pick" type="button">ربط الكل بمنتج…</button></div></div>';
     }).join('') : '';
   }
