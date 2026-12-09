@@ -206,7 +206,7 @@
   function printList() {
     var w = window.open('', '_blank');
     if (!w) return U.toast(tx('list.popup'), true);
-    w.document.write('<!doctype html><html lang="' + SM.lang + '" dir="' + (SM.lang === 'ar' ? 'rtl' : 'ltr') + '"><meta charset="utf-8"><title>' + tx('print.title') + '</title><style>body{font-family:Tahoma,sans-serif;padding:20px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:start}.t{font-size:20px;font-weight:700;margin-top:14px}</style><h2>' + esc(U.cfg().STORE_NAME || '') + ' ' + tx('list.text.title') + '</h2><table><tr><th>' + tx('print.product') + '</th><th>' + tx('print.qty') + '</th><th>' + tx('print.price') + '</th><th>' + tx('print.total') + '</th></tr>' +
+    w.document.write('<!doctype html><html lang="' + SM.lang + '" dir="' + (SM.lang === 'ar' ? 'rtl' : 'ltr') + '"><meta charset="utf-8"><title>' + tx('print.title') + '</title><style>body{font-family:Tahoma,sans-serif;padding:20px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:start}.t{font-size:20px;font-weight:700;margin-top:14px}</style><h2>' + esc(SM.storeName() || U.cfg().STORE_NAME || '') + ' ' + tx('list.text.title') + '</h2><table><tr><th>' + tx('print.product') + '</th><th>' + tx('print.qty') + '</th><th>' + tx('print.price') + '</th><th>' + tx('print.total') + '</th></tr>' +
       L.items().map(function (i) { return '<tr><td>' + esc(i.n) + '</td><td>' + fmt(i.q) + '</td><td>' + fmt(i.p) + '</td><td>' + fmt(L.line(i)) + '</td></tr>'; }).join('') +
       '</table><div class="t">' + tx('list.text.total') + fmt(L.total()) + ' ' + esc(cur()) + '</div><p style="color:#666">' + tx('home.notice') + '</p><script>onload=function(){print()}<\/script></html>');
     w.document.close();
@@ -331,7 +331,7 @@
     var c = U.cfg();
     $('devName').textContent = c.DEV_NAME || ''; $('devPhone').textContent = c.DEV_PHONE || ''; $('devPhone').href = 'tel:' + (c.DEV_PHONE || '');
     renderOffers(O.cached()); renderBulk(B.cached());
-    document.title = tx('app.title') + (U.cfg().STORE_NAME || '');
+    document.title = (U.cfg().APP_NAME ? U.cfg().APP_NAME + ' — ' : '') + (SM.storeName() || U.cfg().STORE_NAME || '');
     SM.applyI18n();
     $('themeBtn').addEventListener('click', SM.toggleTheme); $('langBtn').addEventListener('click', SM.toggleLang);
     netUpdate(); bind();

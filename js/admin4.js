@@ -245,8 +245,8 @@
     var withCode = [], noCode = [], patches = [];
     its.forEach(function (i) {
       var base = { name: i.name, category: i.cat, unit: i.unit, price: i.price, active: true };
-      if (i.code != null) withCode.push(Object.assign({ code: i.code }, base));
-      else if (i.ex) patches.push({ id: i.ex.id, body: base });
+      if (i.ex) patches.push({ id: i.ex.id, body: i.code != null ? Object.assign({ code: i.code }, base) : base });   // موجود (بالكود أو بالاسم والقسم): نحدّثه ولا نكرّره
+      else if (i.code != null) withCode.push(Object.assign({ code: i.code }, base));
       else noCode.push(base);
     });
     var seq = Promise.resolve();

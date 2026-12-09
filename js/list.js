@@ -35,6 +35,6 @@
   L.text = function () {
     var cur = SM.cur(), t = SM.t;
     var lines = items.map(function (i) { return '• ' + i.n + ' × ' + U.fmt(i.q) + ' = ' + U.fmt(L.line(i)) + ' ' + cur; });
-    return (U.cfg().STORE_NAME || '') + t('list.text.title') + '\n' + lines.join('\n') + '\n──────────\n' + t('list.text.total') + U.fmt(L.total()) + ' ' + cur + '\n' + t('list.text.note');
+    return (SM.storeName() || U.cfg().STORE_NAME || '') + t('list.text.title') + '\n' + lines.join('\n') + '\n──────────\n' + t('list.text.total') + U.fmt(L.total()) + ' ' + cur + '\n' + t('list.text.note');
   };
 })();

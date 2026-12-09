@@ -260,11 +260,84 @@
   }
   function loadUnknown() {
     S.rest('unknown_scans?select=*&status=eq.new&order=hits.desc,last_at.desc&limit=300', { auth: true }).then(function (r) {
-      r = r || []; badge('unBadge', r.length);
+      r = r || []; unCount = r.length; badge('unBadge', r.length + aliasRows.filter(function (a) { return a.status === 'pending'; }).length);
+      r.forEach(function (x) { x._best = SM.alias.best(x.barcode); });
+      unBest = r.filter(function (x) { return x._best; });
+      renderGroups(r);
+      $('unAll').hidden = !unBest.length; $('unAllBtn').textContent = 'ربط كل المقترحات (' + unBest.length + ')';
       $('unList').innerHTML = r.length ? r.map(function (x) {
-        return '<div class="arow" data-code="' + esc(x.barcode) + '" data-hint="' + esc(x.price_hint == null ? '' : x.price_hint) + '"><div><b dir="ltr" style="text-align:right">' + esc(x.barcode) + '</b><span class="tag wait">مُسح ' + esc(x.hits) + ' مرة</span></div><span>' + (x.price_hint != null ? esc(U.fmt(x.price_hint)) + ' دج' : '') + '</span><small>آخر مسح: ' + esc(dt(x.last_at)) + '</small><span></span><div class="btns"><button class="btn dg" data-a="add" type="button">إضافة</button><button class="btn soft" data-a="ignore" type="button">تجاهل</button><button class="btn red" data-a="del" type="button">حذف</button></div></div>';
+        return '<div class="arow" data-code="' + esc(x.barcode) + '" data-hint="' + esc(x.price_hint == null ? '' : x.price_hint) + '"><div><b dir="ltr" style="text-align:right">' + esc(x.barcode) + '</b><span class="tag wait">مُسح ' + esc(x.hits) + ' مرة</span></div><span>' + (x.price_hint != null ? esc(U.fmt(x.price_hint)) + ' دج' : '') + '</span><small>آخر مسح: ' + esc(dt(x.last_at)) + '</small><span></span><div class="btns"><button class="btn dg" data-a="add" type="button">إضافة</button><button class="btn line" data-a="link" type="button">ربط بمنتج</button>' + (x._best ? '<button class="btn dg" data-a="quick" data-m="' + esc(x._best.b) + '" type="button" dir="auto">ربط بـ «' + esc(x._best.n) + '» (' + esc(U.fmt(x._best.p)) + ' دج)</button>' : '') + '<button class="btn soft" data-a="ignore" type="button">تجاهل</button><button class="btn red" data-a="del" type="button">حذف</button></div></div>';
       }).join('') : '<p class="empty">لا توجد باركودات غير مدمجة. ممتاز!</p>';
     }).catch(function (e) { U.toast(errMsg(e), true); });
+  }
+  var aliasRows = [], unBest = [], unCount = 0;
+  // باركودات مجهولة لها نفس الأرقام الأولى (نكهات نفس المنتج غالباً): نجمعها لربطها دفعة واحدة
+  var groups = [];
+  function renderGroups(rows) {
+    var by = {};
+    rows.forEach(function (x) { var c = x.barcode, k = c.slice(0, c.length >= 12 ? 10 : 5); (by[k] = by[k] || []).push(c); });
+    groups = Object.keys(by).map(function (k) { return by[k]; }).filter(function (g) { return g.length >= 2; });
+    $('unGroups').innerHTML = groups.length ? '<h3 style="margin:0 0 8px">مجموعات متشابهة (' + groups.length + ')</h3>' + groups.map(function (g, i) {
+      var b = SM.alias.best(g[0]);
+      return '<div class="arow" data-g="' + i + '"><div><b>' + g.length + ' باركودات متقاربة</b></div><span></span><small dir="ltr" style="word-break:break-all">' + esc(g.join(' · ')) + '</small><span></span><div class="btns">' +
+        (b ? '<button class="btn dg" data-ga="quick" data-m="' + esc(b.b) + '" type="button" dir="auto">ربط الكل بـ «' + esc(b.n) + '» (' + esc(U.fmt(b.p)) + ' دج)</button>' : '') +
+        '<button class="btn line" data-ga="pick" type="button">ربط الكل بمنتج…</button></div></div>';
+    }).join('') : '';
+  }
+  function groupClick(e) {
+    var b = e.target.closest('[data-ga]'); if (!b) return;
+    var g = groups[Number(b.closest('[data-g]').getAttribute('data-g'))]; if (!g) return;
+    if (b.getAttribute('data-ga') === 'pick') return void SM.alias.open({ codes: g.slice(), upsert: true, done: function () { loadUnknown(); loadAliases(); } });
+    if (!confirm('ربط ' + g.length + ' باركود بالمنتج المقترح؟ راجع الاسم والسعر.')) return;
+    var m = b.getAttribute('data-m'); b.disabled = true;
+    S.rest('barcode_alias?on_conflict=alias', { method: 'POST', auth: true, body: g.map(function (c) { return { alias: c, main: m }; }), headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } })
+      .then(function () { P.refreshAliases(); U.toast('تم ربط ' + g.length + ' باركود'); loadUnknown(); loadAliases(); })
+      .catch(function (er) { b.disabled = false; U.toast(errMsg(er), true); });
+  }
+  function linkAllBest() {
+    if (!unBest.length) return;
+    if (!confirm('سيتم ربط ' + unBest.length + ' باركود بأقرب منتج لكل واحد منها. تأكد أن الأسماء والأسعار صحيحة (يمكنك فك أي ربط لاحقاً). متابعة؟')) return;
+    var body = unBest.map(function (x) { return { alias: x.barcode, main: x._best.b }; }), b = $('unAllBtn'); b.disabled = true;
+    S.rest('barcode_alias?on_conflict=alias', { method: 'POST', auth: true, body: body, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } })
+      .then(function () { P.refreshAliases(); U.toast('تم ربط ' + body.length + ' باركود'); loadUnknown(); loadAliases(); })
+      .catch(function (er) { U.toast(errMsg(er), true); }).then(function () { b.disabled = false; });
+  }
+  function loadAliases() {
+    S.rest('barcode_alias?select=alias,main,status,added_by_name,created_at&order=created_at.desc&limit=2000', { auth: true }).then(function (r) { aliasRows = r || []; renderAliases(); })
+      .catch(function (e) { $('alList').innerHTML = '<p class="empty">' + esc(errMsg(e)) + '</p>'; });
+  }
+  function renderAliases() {
+    var q = U.norm($('alSearch').value || ''), by = {}, pend = aliasRows.filter(function (r) { return r.status === 'pending'; });
+    $('alPend').innerHTML = pend.length ? '<h3 style="margin:0 0 8px">طلبات ربط من العمال (' + pend.length + ')</h3>' + pend.map(function (r) {
+      var m = P.byBarcode(r.main);
+      return '<div class="arow" data-al="' + esc(r.alias) + '"><div><b dir="ltr" style="text-align:right">' + esc(r.alias) + '</b><span class="tag wait">' + esc(r.added_by_name || 'عامل') + '</span></div><span>' + (m ? esc(U.fmt(m.p)) + ' دج' : '') + '</span><small dir="auto">← ' + esc(m ? m.n : r.main) + '</small><span></span><div class="btns"><button class="btn dg" data-ap="ok" type="button">قبول</button><button class="btn red" data-ap="no" type="button">رفض</button></div></div>';
+    }).join('') : '';
+    badge('unBadge', unCount + pend.length);
+    aliasRows.filter(function (r) { return r.status !== 'pending'; }).forEach(function (r) {
+      var m = P.byBarcode(r.main), nm = m ? m.n : r.main;
+      if (q && U.norm(nm + ' ' + r.alias + ' ' + r.main).indexOf(q) < 0) return;
+      (by[r.main] = by[r.main] || { name: nm, price: m ? m.p : null, list: [] }).list.push(r.alias);
+    });
+    var keys = Object.keys(by);
+    $('alList').innerHTML = keys.length ? keys.map(function (k) {
+      var g = by[k];
+      return '<div class="arow"><div><b dir="auto">' + esc(g.name) + '</b><span class="tag wait">' + g.list.length + ' فرعي</span></div><span>' + (g.price != null ? esc(U.fmt(g.price)) + ' دج' : '') + '</span><small dir="ltr">' + esc(k) + '</small><span></span>' +
+        '<div class="btns" style="flex-wrap:wrap">' + g.list.map(function (c) { return '<button class="btn soft sm" data-al="' + esc(c) + '" type="button" dir="ltr" title="اضغط لفك الربط">' + esc(c) + ' ✕</button>'; }).join('') + '</div></div>';
+    }).join('') : '<p class="empty">لا توجد باركودات فرعية مربوطة بعد.</p>';
+  }
+  function aliasClick(e) {
+    var ap = e.target.closest('[data-ap]');
+    if (ap) {
+      var c0 = ap.closest('[data-al]').getAttribute('data-al'), q0 = 'barcode_alias?alias=eq.' + encodeURIComponent(c0), ok = ap.getAttribute('data-ap') === 'ok';
+      return void (ok ? S.rest(q0, { method: 'PATCH', auth: true, body: { status: 'approved' } }) : S.rest(q0, { method: 'DELETE', auth: true }))
+        .then(function () { U.toast(ok ? 'تم قبول الربط' : 'تم رفض الطلب'); P.refreshAliases(); loadAliases(); loadUnknown(); })
+        .catch(function (er) { U.toast(errMsg(er), true); });
+    }
+    var b = e.target.closest('button[data-al]'); if (!b) return;
+    var c = b.getAttribute('data-al'); if (!confirm('فك ربط الباركود ' + c + '؟')) return;
+    S.rest('barcode_alias?alias=eq.' + encodeURIComponent(c), { method: 'DELETE', auth: true }).then(function () {
+      aliasRows = aliasRows.filter(function (r) { return r.alias !== c; }); renderAliases(); P.refreshAliases(); U.toast('تم فك الربط');
+    }).catch(function (er) { U.toast(errMsg(er), true); });
   }
   function stockClick(e) {
     var b = e.target.closest('[data-a="back"]'); if (!b) return;
@@ -275,6 +348,13 @@
     var b = e.target.closest('[data-a]'); if (!b) return;
     var row = b.closest('[data-code]'), code = row.getAttribute('data-code'), a = b.getAttribute('data-a'), q = 'unknown_scans?barcode=eq.' + encodeURIComponent(code);
     if (a === 'add') { SM.admin2.openModal(code, row.getAttribute('data-hint')); return; }
+    if (a === 'quick') {
+      var m = b.getAttribute('data-m'); b.disabled = true;
+      return void S.rest('barcode_alias?on_conflict=alias', { method: 'POST', auth: true, body: [{ alias: code, main: m }], headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } })
+        .then(function () { P.refreshAliases(); U.toast('تم الربط'); loadUnknown(); loadAliases(); })
+        .catch(function (er) { b.disabled = false; U.toast(errMsg(er), true); });
+    }
+    if (a === 'link') return void SM.alias.open({ codes: [code], upsert: true, done: function () { loadUnknown(); loadAliases(); } });
     if (a === 'ignore') return void S.rest(q, { method: 'PATCH', auth: true, body: { status: 'ignored' } }).then(loadUnknown).catch(function (er) { U.toast(errMsg(er), true); });
     if (a === 'del' && confirm('حذف هذا الباركود من القائمة؟')) S.rest(q, { method: 'DELETE', auth: true }).then(loadUnknown).catch(function (er) { U.toast(errMsg(er), true); });
   }
@@ -321,7 +401,7 @@
     if (t === 'offers') loadOffers();
     if (t === 'bulk') loadBulk();
     if (t === 'stock') loadStock();
-    if (t === 'unknown') loadUnknown();
+    if (t === 'unknown') { loadUnknown(); loadAliases(); }
     if (t === 'complaints') loadComplaints();
   };
   A.init = function () {
@@ -334,6 +414,12 @@
     }); });
     $('stList').addEventListener('click', stockClick);
     $('unList').addEventListener('click', unknownClick);
+    $('unAllBtn').addEventListener('click', linkAllBest);
+    $('unGroups').addEventListener('click', groupClick);
+    $('alAdd').addEventListener('click', function () { SM.alias.open({ upsert: true, done: loadAliases }); });
+    $('alList').addEventListener('click', aliasClick);
+    $('alPend').addEventListener('click', aliasClick);
+    $('alSearch').addEventListener('input', U.debounce(renderAliases, 150));
     $('bAdd').addEventListener('click', function () { openBulk(null); });
     $('bChips').addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (!b) return; bFilter = b.getAttribute('data-c'); renderBulk(); });
     $('bList').addEventListener('click', bClick);

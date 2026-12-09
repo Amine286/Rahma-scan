@@ -112,6 +112,9 @@
     if (pr) $('pPromo').textContent = 'تنبيه: هذا المنتج في عرض بسعر ' + U.fmt(pr.promo_price) + ' دج. الحقل أدناه هو السعر الأساسي (العادي) فقط.';
     $('pErr').hidden = true; show('pForm', true);
     $(found ? 'pPrice' : 'pName').focus();
+    var ab = $('pAlias'); if (ab) ab.hidden = !!found;
+    var qb = $('pQuick'); cur.best = null; if (qb) { var bs = found ? null : SM.alias.best(code); cur.best = bs; qb.hidden = !bs; if (bs) qb.textContent = 'ربط بـ «' + bs.n + '» (' + U.fmt(bs.p) + ' دج)'; }
+    if (found && P.aliasMain(code) && found.b.replace(/^0+/, '') !== code.replace(/^0+/, '')) $('pState').innerHTML = 'باركود فرعي مربوط بـ «' + esc(found.n) + '» — تعديل السعر يغيّر المنتج الرئيسي';
     var sb = $('pStock'); sb.hidden = !found;
     if (found) { sb.textContent = '…'; SM.stock.has(cur.code).then(function (o) { if (cur && cur.code === found.b) setStockBtn(o); }).catch(function () { sb.hidden = true; }); }
   }
@@ -128,6 +131,19 @@
       .then(function () { U.toast(want ? 'تم تعليمه غير متوفر' : 'عاد متوفراً'); if (cur === c) setStockBtn(want); })
       .catch(function (e) { U.toast(errMsg(e), true); })
       .then(function () { b.disabled = false; });
+  }
+
+  function quickAlias() {
+    if (!cur || !cur.best) return;
+    var c = cur, b = $('pQuick'); b.disabled = true;
+    S.rest('barcode_alias', { method: 'POST', auth: true, body: [{ alias: c.code, main: c.best.b, status: 'pending' }], headers: { Prefer: 'return=minimal' } })
+      .then(function () { U.toast('أُرسل طلب الربط للأدمن، يُطبَّق بعد موافقته'); if (cur === c) { cur = null; show('pForm', false); $('code').value = ''; } })
+      .catch(function (e) { U.toast(/duplicate|unique/i.test(e.message || '') ? 'هذا الباركود مربوط أو ينتظر موافقة الأدمن' : errMsg(e), true); })
+      .then(function () { b.disabled = false; });
+  }
+  function linkAlias() {
+    if (!cur || cur.found) return;
+    SM.alias.open({ codes: [cur.code], done: function () { cur = null; show('pForm', false); $('code').value = ''; } });
   }
 
   /* ---- الحفظ ---- */
@@ -215,7 +231,31 @@
   }
 
   /* ---- الكاميرا ---- */
-  function stopCam() { SM.scanner.stop(); show('camBox', false); }
+  /* ---- مسح متتالي: نكهات/أحجام تُربط كلها بمنتج رئيسي مرة واحدة ---- */
+  var batch = [];
+  function renderBatch() {
+    $('bCnt').textContent = batch.length; $('batchCard').hidden = !batch.length && !SM.scanner.running;
+    $('wbtChips').innerHTML = batch.map(function (c) { return '<button type="button" class="btn soft sm" data-rm="' + esc(c) + '" dir="ltr">' + esc(c) + ' ✕</button>'; }).join('');
+    $('bLinkAll').disabled = !batch.length;
+  }
+  function onBatchCode(code) {
+    if (code.length < 6 || code.length > 14) return;
+    if (batch.indexOf(code) >= 0) return;
+    var f = P.byBarcode(code);
+    if (f) { U.toast(f.b.replace(/^0+/, '') === code.replace(/^0+/, '') ? 'موجود كمنتج: ' + f.n : 'مربوط من قبل بـ: ' + f.n); return; }
+    batch.push(code); try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) { /* لا شيء */ }
+    renderBatch();
+  }
+  function startBatch() {
+    if (!P.ready) { U.toast('المنتجات لم تُحمَّل بعد، حاول بعد ثانية', true); return; }
+    show('camBox', true); show('pForm', false); renderBatch(); $('batchCard').hidden = false;
+    SM.scanner.start($('wVideo'), onBatchCode).catch(function () { stopCam(); U.toast('تعذّر فتح الكاميرا. اكتب الباركود يدوياً.', true); });
+  }
+  function linkBatch() {
+    if (!batch.length) return;
+    SM.alias.open({ codes: batch.slice(), done: function () { batch = []; stopCam(); renderBatch(); } });
+  }
+  function stopCam() { SM.scanner.stop(); show('camBox', false); if ($('batchCard')) renderBatch(); }
   function startCam() {
     show('camBox', true);
     SM.scanner.start($('wVideo'), function (code) { stopCam(); lookup(code); })
@@ -230,6 +270,8 @@
     $('regBack').addEventListener('click', function () { card('loginCard'); });
     $('stateBack').addEventListener('click', function () { card('loginCard'); });
     $('pStock').addEventListener('click', toggleStock);
+    $('pAlias').addEventListener('click', linkAlias);
+    $('pQuick').addEventListener('click', quickAlias);
     $('pPrice').addEventListener('input', function () { if (cur) cur.warned = null; });
     $('wbSearch').addEventListener('input', U.debounce(renderBulk, 150));
     $('wbList').addEventListener('click', function (e) { var b = e.target.closest('[data-save]'); if (b) saveBulkPrice(b); });
@@ -248,6 +290,11 @@
     window.addEventListener('online', nb); window.addEventListener('offline', nb); document.addEventListener('sm:ok', nb); setInterval(nb, 30000); nb();
     $('camBtn').addEventListener('click', startCam);
     $('camStop').addEventListener('click', stopCam);
+    $('batchBtn').addEventListener('click', startBatch);
+    $('bLinkAll').addEventListener('click', linkBatch);
+    $('bClearAll').addEventListener('click', function () { batch = []; renderBatch(); });
+    $('wbtChips').addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (!b) return; batch = batch.filter(function (c) { return c !== b.getAttribute('data-rm'); }); renderBatch(); });
+    window.SM_batchAdd = onBatchCode;
     $('codeForm').addEventListener('submit', function (e) { e.preventDefault(); lookup($('code').value); });
     $('pForm').addEventListener('submit', save);
     $('pCancel').addEventListener('click', function () { cur = null; show('pForm', false); });
