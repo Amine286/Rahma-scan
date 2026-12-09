@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B6B3A">
 <meta name="robots" content="noindex">
-<title>لوحة الأدمن — أسواق رحمة</title>
+<meta name="apple-mobile-web-app-title" content="Rahma-scan">
+<title>Rahma-scan — لوحة الأدمن</title>
 <link rel="icon" href="icons/favicon.png">
 <link rel="stylesheet" href="css/app.css">
 <script>window.SM_LANG_LOCK = 'ar';</script>
@@ -37,7 +38,7 @@
 <!-- الدخول -->
 <div class="login-page" id="loginBox" hidden>
   <div class="login-art">
-    <div class="plate"><img src="icons/logo.png" alt="أسواق رحمة"></div>
+    <!-- ✦✦✦ خاص بالسوق: الشعار (icons/logo.png) واسمه ✦✦✦ --> <div class="plate"><img src="icons/logo.png" alt="أسواق رحمة"></div> <!-- ✦✦✦ نهاية ✦✦✦ -->
     <span class="pill">Admin</span>
     <h1>دخول المسؤول</h1>
     <p>لوحة التحكم الخاصة بإدارة العروض والمنتجات والعمال والشكاوى.</p>
@@ -59,7 +60,7 @@
 <!-- اللوحة -->
 <div class="shell" id="panel" hidden>
   <aside class="side" id="side">
-    <div class="logo"><img src="icons/logo.png" alt="أسواق رحمة"></div>
+    <!-- ✦✦✦ خاص بالسوق: الشعار (icons/logo.png) واسمه ✦✦✦ --> <div class="logo"><img src="icons/logo.png" alt="أسواق رحمة"></div> <!-- ✦✦✦ نهاية ✦✦✦ -->
     <nav id="atabs">
       <button type="button" data-tab="dash" class="on"><svg class="ic"><use href="#i-dash"/></svg>لوحة التحكم</button>
       <button type="button" data-tab="banners"><svg class="ic"><use href="#i-image"/></svg>البانرات</button>
@@ -155,7 +156,19 @@
       <div class="card">
         <h2>منتجات غير مدمجة</h2>
         <p class="hint" style="margin:0 0 10px">باركودات مسحها زبائن ولم نجدها في القاعدة، الأكثر طلباً أولاً. اضغط «إضافة» لتضيف المنتج، أو «تجاهل» إن لم يكن يهمك.</p>
+        <div id="unGroups" style="margin-bottom:12px"></div>
+        <div id="unAll" class="btns" style="margin-bottom:10px" hidden><button class="btn dg" id="unAllBtn" type="button"></button></div>
         <div id="unList"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h2>الباركودات الفرعية المربوطة</h2>
+        <p class="hint" style="margin:0 0 10px">منتج له نكهات/أحجام بنفس السعر (مثل مشروب غازي): اربط كل باركود فرعي بالمنتج الرئيسي، فيظهر بسعره عند المسح. يمكنك الربط أيضاً من أي باركود في القائمة أعلاه بزر «ربط».</p>
+        <div id="alPend" style="margin-bottom:14px"></div>
+        <div class="btns" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="btn dg" id="alAdd" type="button">ربط باركودات بمنتج</button>
+        </div>
+        <input class="srch" id="alSearch" placeholder="ابحث في الباركودات المربوطة…" aria-label="بحث" style="margin-bottom:8px">
+        <div id="alList"></div>
       </div>
     </div>
 
@@ -380,6 +393,7 @@
 <script src="js/bulk.js"></script>
 <script src="js/stock.js"></script>
 <script src="js/xlsx.js"></script>
+<script src="js/alias.js"></script>
 <script src="js/admin4.js"></script>
 <script src="js/admin3.js"></script>
 <script src="js/admin2.js"></script>

@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- ✦✦✦ خاص بالسوق: غيّر الاسم واللون ✦✦✦ -->
 <meta name="theme-color" content="#0B6B3A">
-<title>ماسح الأسعار — أسواق رحمة</title>
+<meta name="apple-mobile-web-app-title" content="Rahma-scan">
+<title>Rahma-scan — أسواق رحمة</title>
+<!-- ✦✦✦ نهاية ✦✦✦ -->
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/favicon.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -13,6 +16,7 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M18 8v8"/></symbol>
@@ -38,7 +42,7 @@
 </svg>
 
 <header class="top">
-  <div class="brand"><img src="icons/logo.png" alt="أسواق رحمة" width="150" height="115"><span id="storeName" hidden>أسواق رحمة</span></div>
+  <!-- ✦✦✦ خاص بالسوق: الشعار (icons/logo.png) واسمه ✦✦✦ --> <div class="brand"><img src="icons/logo.png" alt="أسواق رحمة" width="150" height="115"><span id="storeName" hidden>أسواق رحمة</span></div> <!-- ✦✦✦ نهاية ✦✦✦ -->
   <nav class="topnav" data-i18n-aria="nav.aria" aria-label="التنقل">
     <a href="#/home" data-r="home" data-i18n="nav.home">الرئيسية</a><a href="#/search" data-r="search" data-i18n="nav.search">بحث</a><a href="#/scan" data-r="scan" data-i18n="nav.scan">مسح</a><a href="#/list" data-r="list" data-i18n="nav.list">قائمتي</a>
   </nav>
